@@ -5,188 +5,308 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fdfdfd">
   <meta name="description" content="Music production, sound for moving images, graphics and audio tools.">
-  <title>Index / Sound &amp; visual work</title>
+  <title>Sound / Visual work</title>
   <link rel="icon" href="data:,">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('folio-theme')||'light'}catch{}</script>
   <link rel="preload" href="./fonts/recursive/Recursive-Sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=3">
-  <script type="module" src="./study.js?v=3"></script>
+  <link rel="stylesheet" href="./style.css?v=4">
+  <script type="module" src="./study.js?v=4"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <div class="entry" aria-hidden="true" hidden>
+    <div class="entry-stage"><i></i><i></i><i></i><i></i><span class="entry-cross">+</span></div>
     <div class="entry-inner"><span>Loading</span><span class="entry-signal">. . . / / / &gt; &gt; &gt; o o o</span></div>
   </div>
   <canvas class="trail" aria-hidden="true"></canvas>
   <header class="masthead">
     <nav aria-label="Main">
       <a href="#index" aria-current="location">Index</a>
-      <a href="#work">Selected work</a>
+      <a href="#about">About</a>
+      <a href="#music">Music</a>
+      <a href="#work">Design</a>
+      <a href="#contact">Contact</a>
     </nav>
-    <button class="motion-toggle" type="button" hidden>Pause motion</button>
+    <div class="settings" hidden>
+      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">Theme</button>
+      <button class="sound-toggle" type="button" aria-label="Interface sound" aria-pressed="false">Sound off</button>
+      <button class="motion-toggle" type="button" aria-label="Pause motion" aria-pressed="false">Motion</button>
+    </div>
     <div class="reading-line" aria-hidden="true"></div>
   </header>
   <main id="main" class="sheet">
     <section id="index" aria-labelledby="title">
       <div class="hero">
-        <h1 id="title" aria-label="I make sound and images." class="headline">
-          <span class="line line-intro">I make</span>
-          <span class="line line-sound" data-morph>sound</span>
-          <span class="line line-visual"><em>and</em> <span data-morph>images.</span></span>
+        <h1 id="title" class="headline" aria-label="Sound comes first.">
+          <span class="line line-sound" data-morph>Sound</span>
+          <span class="line line-visual"><span data-morph>comes</span> <em data-pixel>first.<canvas aria-hidden="true"></canvas></em></span>
         </h1>
-        <pre class="field-echo" aria-hidden="true">                .+oo++...
-                .
-
-
-
-   ++.oo+.
-.oo##o+ ..
- oo.o. ++.   .
-   ++ ##    ..+
-      +o+.
-   +oo+o##o+
- .. oooo++
-+##oooooo
-  .</pre>
-        <figure class="field">
-          <a href="#field-notes" aria-label="See Field notes">
-            <span class="field-stack">
-              <span class="field-image">
-                <img src="./media/field.webp" width="850" height="478" alt="A pale flower and a thin line drawn across a dark field">
-                <span class="field-mark" aria-hidden="true">+</span>
-              </span>
-              <span class="field-scan" aria-hidden="true"></span>
-            </span>
-            <span class="field-caption"><span>Field notes</span><span aria-hidden="true">↘</span></span>
-          </a>
-        </figure>
+        <div class="hero-score" aria-hidden="true"><span class="score-loop">∿</span><span class="score-stroke">:</span><pre class="score-ascii">        . . .        +
+     . + o o + .
+  . + o   .   o + .    .
+  + o   .   .   o +
+  . +   . + .   + .  > >
+     . +     + .
+  /      . .           +
+         .</pre><span class="score-point">+</span></div>
       </div>
-      <div class="intro">
-        <p>I produce artists, write music for moving images and make graphics move. I’m also building <a href="#slub">Slub</a>, a plugin for playing with samples and loops.</p>
-        <a class="action" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
-      </div>
+      <div class="intro"><p>I produce artists, write music for moving images and make graphics move. I’m also building my own audio tools.</p><a class="action" href="#about">About me <span aria-hidden="true">↓</span></a></div>
     </section>
 
-    <div class="splice" aria-hidden="true">
-      <div class="splice-window"><pre class="splice-type">. . . .   / / /   + ++ +++  &gt;&gt;&gt;  oo ooo ooooo ooo oo  &lt;&lt;&lt;  +++ ++ +   / / /   . . . .
-      . . .  / / /   + ++     &gt;  &gt;&gt;  &gt;&gt;   ooo ooo   &lt;&lt;  &lt;&lt;  &lt;     ++ +   / / /  . . .
-          . .  / /    +      .     &gt;    oo  o  oo    &lt;     .      +    / /  . .</pre></div>
-      <span class="splice-cue">+</span>
-    </div>
+    <div class="splice" aria-hidden="true"><pre class="splice-type">. . .    / / /    + ++ +++  &gt;&gt;&gt;  oo ooo ooooo ooo oo  &lt;&lt;&lt;  +++ ++ +    / / /    . . .
+      . .   / /   + ++       &gt;  &gt;&gt;  &gt;&gt;  ooo ooo  &lt;&lt;  &lt;&lt;  &lt;       ++ +   / /   . .
+            .   /    +        .   &gt;   oo  o  oo   &lt;   .        +    /   .</pre><span class="splice-cue">+</span></div>
 
-    <section id="work" class="work" aria-labelledby="work-title">
-      <div class="work-intro">
-        <h2 id="work-title" aria-label="Selected work."><span data-morph>Selected</span> <em>work.</em></h2>
-        <p>Production, motion and tools for making sound.</p>
+    <section id="about" class="about chapters" aria-labelledby="about-title">
+      <div class="work-intro about-intro">
+        <h2 id="about-title" aria-label="Inside the session."><span data-morph>Inside</span><br><em>the session.</em></h2>
+        <div class="about-copy"><p>Sound is at the center of my work. I make beats, produce with artists and write music for ads and moving images. Each brief has its own rhythm.</p><p>On the visual side I work with covers, motion, editing and effects. Code and AI are also part of my studio. I use them to build tools and try ideas that would be difficult to sketch by hand.</p></div>
       </div>
+      <div class="about-grid">
+        <span class="about-ornament" aria-hidden="true">∿<i>+</i></span>
+        <p>Slub grew out of that process. It’s an audio plugin for samples and loops, and the part I’m most curious about is often what happens when a quick experiment takes a different turn.</p>
+        <div class="about-links"><a class="action" href="#music">Hear the work ↓</a><a class="action" href="#slub">Open the Slub case ↘</a></div>
+      </div>
+    </section>
+    <section id="music" class="work chapters" aria-labelledby="music-title">
+      <div class="work-intro"><h2 id="music-title" aria-label="Music & sound."><span data-morph>Music</span> <em>& sound.</em></h2><p>Production, music for moving images and audio tools.</p></div>
       <div class="work-list">
         <details id="avito" name="projects">
-          <summary>
-            <span class="discipline">Music for advertising</span>
-            <h3>Avito / Special Equipment</h3>
-            <span class="disclosure" aria-hidden="true"></span>
-          </summary>
+          <summary><span class="discipline">Music for advertising</span><h3>Avito / Special Equipment</h3><span class="disclosure" aria-hidden="true"></span></summary>
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
                 <button type="button" data-language="en" aria-pressed="true" aria-controls="avito-description">EN</button>
                 <button type="button" data-language="ru" aria-pressed="false" aria-controls="avito-description">RU</button>
               </div>
-              <div id="avito-description" class="case-description" aria-live="polite">
-                <p lang="en">I wrote the music for this twenty-second spot. The edit moves from close-ups of machinery to animated product cards, with a pause for the closing line.</p>
-                <p lang="ru" hidden>Я написал музыку для этого двадцатисекундного ролика. В монтаже крупные планы техники сменяются анимированными карточками, а в конце появляется пауза для финальной реплики.</p>
-              </div>
-              <div class="wave-panel">
-                <div class="wave-info"><span>Music for the spot</span><span>Full mix</span></div>
-                <pre class="audio-wave" aria-hidden="true"></pre>
-              </div>
+              <div id="avito-description" class="case-description" aria-live="polite"><p lang="en">I wrote the music for a twenty-second spot built around machinery, animated product cards and the closing line.</p><p lang="ru" hidden>Я написал музыку для двадцатисекундного ролика с крупными планами техники, анимированными карточками и финальной репликой.</p></div>
             </div>
-            <figure class="case-media avito-media">
-            <video controls playsinline preload="none" poster="./media/avito-poster.webp" aria-label="Avito spot with sound">
-              <source src="./media/avito-stream/index.m3u8" type="application/vnd.apple.mpegurl">
-              <source src="./media/avito.mp4?v=2" type="video/mp4">
-            </video>
-            <figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/avito.mp4?v=2" download>Save MP4 ↓</a></figcaption>
-          </figure>
+            <figure class="case-media avito-media"><video playsinline controls preload="none" data-poster="./media/v4/avito.webp" data-src="./media/v4/avito.mp4" aria-label="Avito with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/avito.mp4" download>Save MP4 ↓</a></figcaption><div class="wave-panel"><div class="wave-info"><span>Music for the spot</span><span>Full mix</span></div><pre class="audio-wave" aria-hidden="true"></pre></div></figure>
           </div>
         </details>
-        <details id="colour-of-mind" name="projects">
-          <summary>
-            <span class="discipline">Motion graphics</span>
-            <h3>Colour of Mind</h3>
-            <span class="disclosure" aria-hidden="true"></span>
-          </summary>
+        <details id="uralsib" name="projects">
+          <summary><span class="discipline">Music for advertising</span><h3>Uralsib / Father Frost</h3><span class="disclosure" aria-hidden="true"></span></summary>
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="colour-of-mind-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="colour-of-mind-description">RU</button>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="uralsib-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="uralsib-description">RU</button>
               </div>
-              <div id="colour-of-mind-description" class="case-description" aria-live="polite">
-                <p lang="en">Thin tracking lines, grids and fragments of light sit over live action. Across five shots, the graphics move from close-ups of the figure to the scale of the space around it.</p>
-                <p lang="ru" hidden>Тонкие линии трекинга, сетки и вспышки света ложатся поверх живого видео. В пяти кадрах графика переходит от крупных планов героя к масштабу пространства вокруг него.</p>
-              </div>
+              <div id="uralsib-description" class="case-description" aria-live="polite"><p lang="en">Music for a holiday spot that moves between an on-stage performance and a story told through short cuts.</p><p lang="ru" hidden>Музыка для новогоднего ролика, где выступление на сцене чередуется с короткими сценами истории.</p></div>
             </div>
-            <figure class="case-media colour-media">
-            <video muted loop playsinline controls preload="none" poster="./media/colour-poster.webp" src="./media/colour-1.mp4" aria-label="Colour of Mind, shot 1"></video>
-            <figcaption class="shots">
-              <span>Shot</span>
-              <div role="group" aria-label="Choose a shot">
-                <button type="button" data-shot="1" aria-pressed="true">01</button>
-                <button type="button" data-shot="2" aria-pressed="false">02</button>
-                <button type="button" data-shot="3" aria-pressed="false">03</button>
-                <button type="button" data-shot="6" aria-pressed="false">06</button>
-                <button type="button" data-shot="9" aria-pressed="false">09</button>
+            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v4/uralsib.webp" data-src="./media/v4/uralsib.mp4" aria-label="Uralsib with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/uralsib.mp4" download>Save MP4 ↓</a></figcaption></figure>
+          </div>
+        </details>
+        <details id="qquali" name="projects">
+          <summary><span class="discipline">Music</span><h3>qquali / Metall</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="qquali-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="qquali-description">RU</button>
               </div>
-            </figcaption>
-          </figure>
+              <div id="qquali-description" class="case-description" aria-live="polite"><p lang="en">A short music snippet with a character moving through a dimly lit world.</p><p lang="ru" hidden>Музыкальный сниппет с персонажем в полутёмном пространстве.</p></div>
+            </div>
+            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v4/qquali.webp" data-src="./media/v4/qquali.mp4" aria-label="Metall music snippet"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/qquali.mp4" download>Save MP4 ↓</a></figcaption></figure>
+          </div>
+        </details>
+        <details id="insight" name="projects">
+          <summary><span class="discipline">Sound / Motion</span><h3>Insight Music</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="insight-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="insight-description">RU</button>
+              </div>
+              <div id="insight-description" class="case-description" aria-live="polite"><p lang="en">Sound and a five-second motion piece. The wordmark folds, stretches and returns to its final shape.</p><p lang="ru" hidden>Звук и пятисекундная анимация. Название складывается, растягивается и возвращается к финальной форме.</p></div>
+            </div>
+            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v4/insight.webp" data-src="./media/v4/insight.mp4" aria-label="Insight Music ident"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/insight.mp4" download>Save MP4 ↓</a></figcaption></figure>
           </div>
         </details>
         <details id="slub" name="projects">
-          <summary>
-            <span class="discipline">Audio software</span>
-            <h3>Slub</h3>
-            <span class="disclosure" aria-hidden="true"></span>
-          </summary>
+          <summary><span class="discipline">Audio software</span><h3>Slub</h3><span class="disclosure" aria-hidden="true"></span></summary>
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
                 <button type="button" data-language="en" aria-pressed="true" aria-controls="slub-description">EN</button>
                 <button type="button" data-language="ru" aria-pressed="false" aria-controls="slub-description">RU</button>
               </div>
-              <div id="slub-description" class="case-description" aria-live="polite">
-                <p lang="en">An audio plugin I’m developing around samples and loops. The part I want to show is the session itself: loading a sound, trying different slices and following the unexpected results.</p>
-                <p lang="ru" hidden>Аудиоплагин для работы с сэмплами и лупами, который я сейчас разрабатываю. Хочу показать саму сессию: как загружаю звук, пробую разные слайсы и нахожу неожиданные результаты.</p>
-              </div>
+              <div id="slub-description" class="case-description" aria-live="polite"><p lang="en">A plugin I’m developing for playing with samples and loops. The part I want to show is the session itself: loading a sound, trying different slices and following the results.</p><p lang="ru" hidden>Плагин для сэмплов и лупов, который я разрабатываю. Хочу показать саму сессию: загрузку звука, эксперименты со слайсами и неожиданные результаты.</p></div>
             </div>
-            <figure class="case-media pending-clip"><div>Session recording to come</div></figure>
+            <div class="case-media pending-clip"><div>Session recording to come</div></div>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section id="work" class="work chapters" aria-labelledby="work-title">
+      <div class="work-intro"><h2 id="work-title" aria-label="Design & motion."><span data-morph>Design</span> <em>& motion.</em></h2><p>Motion, typography, covers and photography.</p></div>
+      <div class="work-list">
+        <details id="colour-of-mind" name="projects">
+          <summary><span class="discipline">Motion graphics</span><h3>Colour of Mind</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="colour-of-mind-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="colour-of-mind-description">RU</button>
+              </div>
+              <div id="colour-of-mind-description" class="case-description" aria-live="polite"><p lang="en">Tracking marks, grids and fragments of light move across five live-action shots.</p><p lang="ru" hidden>Метки трекинга, сетки и вспышки света проходят через пять кадров.</p></div>
+            </div>
+            <figure class="case-media shot-gallery"><video playsinline controls preload="none" data-poster="./media/v4/colour-1.webp" data-src="./media/v4/colour-1.mp4" aria-label="Shot / 1" muted loop></video><figcaption><span>Shot</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="colour-1">01</button><button type="button" aria-pressed="false" data-clip="colour-2">02</button><button type="button" aria-pressed="false" data-clip="colour-3">03</button><button type="button" aria-pressed="false" data-clip="colour-4">04</button><button type="button" aria-pressed="false" data-clip="colour-5">05</button></div></figcaption></figure>
+          </div>
+        </details>
+        <details id="definity" name="projects">
+          <summary><span class="discipline">Product motion</span><h3>Definity</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="definity-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="definity-description">RU</button>
+              </div>
+              <div id="definity-description" class="case-description" aria-live="polite"><p lang="en">A product insert with a rotating phone, green terrain and animated interface details.</p><p lang="ru" hidden>Продуктовая вставка с вращающимся телефоном, зелёным ландшафтом и движением интерфейса.</p></div>
+            </div>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/definity.webp" data-src="./media/v4/definity.mp4" aria-label="Definity motion insert" muted loop></video></figure>
+          </div>
+        </details>
+        <details id="attention" name="projects">
+          <summary><span class="discipline">Title sequence</span><h3>The Price of Attention</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="attention-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="attention-description">RU</button>
+              </div>
+              <div id="attention-description" class="case-description" aria-live="polite"><p lang="en">A small figure under a beam of color, with rings of light gathering around it before the title appears.</p><p lang="ru" hidden>Маленькая фигура под цветным лучом. Световые кольца собираются вокруг неё перед появлением титра.</p></div>
+            </div>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/attention.webp" data-src="./media/v4/attention.mp4" aria-label="The Price of Attention opener" muted loop></video></figure>
+          </div>
+        </details>
+        <details id="dinamo" name="projects">
+          <summary><span class="discipline">Motion graphics</span><h3>Dinamo</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="dinamo-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="dinamo-description">RU</button>
+              </div>
+              <div id="dinamo-description" class="case-description" aria-live="polite"><p lang="en">Five short graphics that turn a goal, a photograph and the energy of a crowd into motion.</p><p lang="ru" hidden>Пять коротких фрагментов, в которых гол, фотография и энергия трибун превращаются в движение.</p></div>
+            </div>
+            <figure class="case-media shot-gallery"><video playsinline controls preload="none" data-poster="./media/v4/dinamo-1.webp" data-src="./media/v4/dinamo-1.mp4" aria-label="Clip / 1" muted loop></video><figcaption><span>Clip</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="dinamo-1">01</button><button type="button" aria-pressed="false" data-clip="dinamo-2">02</button><button type="button" aria-pressed="false" data-clip="dinamo-3">03</button><button type="button" aria-pressed="false" data-clip="dinamo-4">04</button><button type="button" aria-pressed="false" data-clip="dinamo-5">05</button></div></figcaption></figure>
+          </div>
+        </details>
+        <details id="uzel" name="projects">
+          <summary><span class="discipline">Interface motion</span><h3>Uzel Invest</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="uzel-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="uzel-description">RU</button>
+              </div>
+              <div id="uzel-description" class="case-description" aria-live="polite"><p lang="en">Motion for a vertical investment interface. Charts, cards and indicators appear in sequence.</p><p lang="ru" hidden>Анимация вертикального инвестиционного интерфейса. Графики, карточки и показатели появляются по очереди.</p></div>
+            </div>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/uzel.webp" data-src="./media/v4/uzel.mp4" aria-label="Uzel Invest interface motion" muted loop></video></figure>
+          </div>
+        </details>
+        <details id="sluzhenie" name="projects">
+          <summary><span class="discipline">Title sequence</span><h3>Sluzhenie</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="sluzhenie-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="sluzhenie-description">RU</button>
+              </div>
+              <div id="sluzhenie-description" class="case-description" aria-live="polite"><p lang="en">A documentary title built around the gradual reveal of a handwritten word.</p><p lang="ru" hidden>Титр документального проекта, в котором постепенно проявляется рукописное слово.</p></div>
+            </div>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/sluzhenie.webp" data-src="./media/v4/sluzhenie.mp4" aria-label="Sluzhenie title" muted loop></video></figure>
+          </div>
+        </details>
+        <details id="different-cards" name="projects">
+          <summary><span class="discipline">Presentation design</span><h3>Different Cards</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="different-cards-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="different-cards-description">RU</button>
+              </div>
+              <div id="different-cards-description" class="case-description" aria-live="polite"><p lang="en">A presentation for a travel format about a father and daughter. Bright color blocks and portraits carry the story across the slides.</p><p lang="ru" hidden>Презентация тревел-формата об отце и дочери. История держится на ярких цветовых блоках и портретах.</p></div>
+            </div>
+            <div class="case-media image-grid"><img src="./media/v4/cards-1.webp" loading="lazy" decoding="async" alt="Title slide"><img src="./media/v4/cards-2.webp" loading="lazy" decoding="async" alt="About the format"><img src="./media/v4/cards-3.webp" loading="lazy" decoding="async" alt="Production summary"></div>
+          </div>
+        </details>
+        <details id="cover-music" name="projects">
+          <summary><span class="discipline">Cover art</span><h3>Music covers</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="cover-music-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="cover-music-description">RU</button>
+              </div>
+              <div id="cover-music-description" class="case-description" aria-live="polite"><p lang="en">Three covers built with layered imagery, exposed edges and fragments of type.</p><p lang="ru" hidden>Три обложки со слоями изображений, открытыми краями коллажа и фрагментами текста.</p></div>
+            </div>
+            <div class="case-media image-grid"><img src="./media/v4/covers-1.webp" loading="lazy" decoding="async" alt="White and black collage"><img src="./media/v4/covers-2.webp" loading="lazy" decoding="async" alt="Field and figure collage"><img src="./media/v4/covers-3.webp" loading="lazy" decoding="async" alt="Red character collage"></div>
+          </div>
+        </details>
+        <details id="podshar" name="projects">
+          <summary><span class="discipline">Graphics</span><h3>Podshar</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="podshar-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="podshar-description">RU</button>
+              </div>
+              <div id="podshar-description" class="case-description" aria-live="polite"><p lang="en">Graphics for track reviews, with two poster treatments and a standalone mark.</p><p lang="ru" hidden>Графика для разборов треков: две версии афиши и отдельный знак.</p></div>
+            </div>
+            <div class="case-media image-grid"><img src="./media/v4/podshar-1.webp" loading="lazy" decoding="async" alt="Track review poster"><img src="./media/v4/podshar-2.webp" loading="lazy" decoding="async" alt="Alternate track review poster"><img src="./media/v4/podshar-3.webp" loading="lazy" decoding="async" alt="Standalone black and white mark"></div>
+          </div>
+        </details>
+        <details id="personality-music" name="projects">
+          <summary><span class="discipline">Poster</span><h3>Personality Music</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="personality-music-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="personality-music-description">RU</button>
+              </div>
+              <div id="personality-music-description" class="case-description" aria-live="polite"><p lang="en">An event poster centered on a fine line drawing of a building.</p><p lang="ru" hidden>Афиша, построенная вокруг тонкого линейного рисунка здания.</p></div>
+            </div>
+            <div class="case-media image-grid"><img src="./media/v4/personality-1.webp" loading="lazy" decoding="async" alt="Personality Music event poster"></div>
+          </div>
+        </details>
+        <details id="martini" name="projects">
+          <summary><span class="discipline">Posters</span><h3>Martini</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="martini-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="martini-description">RU</button>
+              </div>
+              <div id="martini-description" class="case-description" aria-live="polite"><p lang="en">Two posters for Martini Asti and Martini Picnic.</p><p lang="ru" hidden>Две афиши для Martini Asti и Martini Picnic.</p></div>
+            </div>
+            <div class="case-media image-grid"><img src="./media/v4/martini-1.webp" loading="lazy" decoding="async" alt="Martini Asti poster"><img src="./media/v4/martini-2.webp" loading="lazy" decoding="async" alt="Martini Picnic poster"></div>
           </div>
         </details>
         <details id="field-notes" name="projects">
-          <summary>
-            <span class="discipline">Photography / Graphics</span>
-            <h3>Field notes</h3>
-            <span class="disclosure" aria-hidden="true"></span>
-          </summary>
+          <summary><span class="discipline">Photography / Graphics</span><h3>Field notes</h3><span class="disclosure" aria-hidden="true"></span></summary>
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
                 <button type="button" data-language="en" aria-pressed="true" aria-controls="field-notes-description">EN</button>
                 <button type="button" data-language="ru" aria-pressed="false" aria-controls="field-notes-description">RU</button>
               </div>
-              <div id="field-notes-description" class="case-description" aria-live="polite">
-                <p lang="en">A study in drawing over photographs. A line follows the plants like a signal, and small marks change where your eye lands on the image.</p>
-                <p lang="ru" hidden>Серия экспериментов с графикой поверх фото. Линия проходит через растения как сигнал, а мелкие метки меняют то, куда падает взгляд.</p>
-              </div>
+              <div id="field-notes-description" class="case-description" aria-live="polite"><p lang="en">Ten photographs, from autumn textures and portraits to the night sky. Some carry marks, tracing lines and fragments of signal.</p><p lang="ru" hidden>Десять фотографий: осенние детали, портреты и ночное небо. На части кадров есть метки, линии и обрывки сигнала.</p></div>
             </div>
-            <figure class="case-media field-gallery">
-            <img src="./media/field.webp" width="850" height="478" loading="lazy" alt="A flower crossed by a fine waveform">
-            <img src="./media/field-detail.webp" width="900" height="506" loading="lazy" alt="A branch among small squares and thin plotted curves">
-            <figcaption>Two frames from the series</figcaption>
-          </figure>
+            <div class="case-media photo-grid"><figure><img src="./media/v4/photo-1.webp" loading="lazy" decoding="async" alt="Dry plants with fine tracking boxes"><figcaption>01</figcaption></figure><figure><img src="./media/v4/photo-2.webp" loading="lazy" decoding="async" alt="Autumn branches with a field of white squares"><figcaption>02</figcaption></figure><figure><img src="./media/v4/photo-3.webp" loading="lazy" decoding="async" alt="A flower crossed by a waveform"><figcaption>03</figcaption></figure><figure><img src="./media/v4/photo-4.webp" loading="lazy" decoding="async" alt="Trees with sharp blocks of color"><figcaption>04</figcaption></figure><figure><img src="./media/v4/photo-5.webp" loading="lazy" decoding="async" alt="A solar panel against the sky"><figcaption>05</figcaption></figure><figure><img src="./media/v4/photo-6.webp" loading="lazy" decoding="async" alt="A figure in a field with a line of signal"><figcaption>06</figcaption></figure><figure><img src="./media/v4/photo-7.webp" loading="lazy" decoding="async" alt="A field with utility poles"><figcaption>07</figcaption></figure><figure><img src="./media/v4/photo-8.webp" loading="lazy" decoding="async" alt="A figure seated among grasses"><figcaption>08</figcaption></figure><figure><img src="./media/v4/photo-9.webp" loading="lazy" decoding="async" alt="Clouds over a field of stars"><figcaption>09</figcaption></figure><figure><img src="./media/v4/photo-10.webp" loading="lazy" decoding="async" alt="A second exposure of the night sky"><figcaption>10</figcaption></figure></div>
           </div>
         </details>
       </div>
-      <footer><a class="action" href="#index"><span aria-hidden="true">↑</span> Back to index</a></footer>
+    </section>
+    <section id="contact" class="contact chapters" aria-labelledby="contact-title">
+      <div class="work-intro"><h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch.</em></h2><p>For music, motion and collaborations.</p></div>
+      <dl class="contact-list">
+        <div><dt>Telegram</dt><dd>Link to come</dd></div>
+        <div><dt>Instagram</dt><dd>Link to come</dd></div>
+        <div><dt>Email</dt><dd>Address to come</dd></div>
+      </dl>
+      <footer><a class="action" href="#index">Back to index ↑</a></footer>
     </section>
   </main>
 </body>
