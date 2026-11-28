@@ -18,23 +18,23 @@ export function score(motionOn) {
     ctx.save();
     ctx.translate(w / 2, h / 2);
     ctx.rotate(-.32);
-    ctx.lineWidth = Math.max(.76, size / 124);
+    ctx.lineWidth = .85;
     ctx.strokeStyle = ink;
     // The bundle pinches at its crossings and fans out toward the lobes.
-    for (let row = 0; row < 31; row++) {
-      const depth = row / 30 - .5;
+    for (let row = 0; row < 5; row++) {
+      const depth = row / 4 - .5;
       ctx.beginPath();
       for (let i = 0; i <= 136; i++) {
         const theta = Math.PI * 2 * i / 136;
-        const u = size * (.92 * Math.sin(theta) + depth * .43 * Math.cos(2 * theta));
-        const v = size * (.58 * Math.sin(2 * theta + turn + depth * .75) + depth * .63 * Math.cos(theta + t * .17));
+        const u = size * (.92 * Math.sin(theta) + depth * .29 * Math.cos(2 * theta));
+        const v = size * (.58 * Math.sin(2 * theta + turn + depth * .44) + depth * .38 * Math.cos(theta + t * .17));
         if (i === 0) ctx.moveTo(u, v); else ctx.lineTo(u, v);
       }
       ctx.closePath(); ctx.stroke();
     }
     ctx.fillStyle = accent;
     const head = t * .34;
-    ctx.fillRect(size * .92 * Math.sin(head) - 3, size * .58 * Math.sin(2 * head + turn) - 3, 7, 7);
+    ctx.fillRect(size * .92 * Math.sin(head) - 2, size * .58 * Math.sin(2 * head + turn) - 2, 4, 4);
     ctx.restore();
   }
 

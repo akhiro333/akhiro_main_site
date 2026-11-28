@@ -1,6 +1,6 @@
-import { attachCases } from './cases.js?v=4.2';
-import { atmosphere } from './atmosphere.js?v=5';
-import { score } from './score.js?v=5';
+import { attachCases } from './cases.js?v=5.1';
+import { atmosphere } from './atmosphere.js?v=5.1';
+import { score } from './score.js?v=5.1';
 
 const root = document.documentElement;
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');

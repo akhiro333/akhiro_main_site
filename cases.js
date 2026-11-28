@@ -1,8 +1,6 @@
 export function attachCases(motionEnabled) {
-  for (const project of document.querySelectorAll('details')) {
-    const selector = project.querySelector('.case-language');
-    const copy = project.querySelector('.case-description');
-    const video = project.querySelector('video');
+  for (const selector of document.querySelectorAll('.case-language')) {
+    const copy = document.getElementById(selector.querySelector('button').getAttribute('aria-controls'));
     selector.hidden = false;
     selector.addEventListener('click', event => {
       const option = event.target.closest('[data-language]');
@@ -13,7 +11,10 @@ export function attachCases(motionEnabled) {
       for (const p of copy.children) p.hidden = p.lang !== option.dataset.language;
       if (motionEnabled()) copy.animate([{ height: height + 'px', opacity: .45 }, { height: copy.offsetHeight + 'px', opacity: 1 }], { duration: 220, easing: 'ease-out' });
     });
+  }
 
+  for (const project of document.querySelectorAll('details')) {
+    const video = project.querySelector('video');
     const prepare = () => {
       if (!video?.dataset.src) return;
       video.poster = video.dataset.poster;

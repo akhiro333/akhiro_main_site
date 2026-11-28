@@ -20,9 +20,9 @@
     } catch {}
   </script>
   <style>.entry{display:none}html.opening .entry{display:grid;position:fixed;inset:0;z-index:5;background:#fdfdfd}html.opening[data-theme=dark] .entry{background:#080808}</style>
-  <link rel="preload" href="./fonts/sprat/SpratVF.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=5">
-  <script type="module" src="./study.js?v=5"></script>
+  <link rel="preload" href="./fonts/recursive/Recursive-Sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=5.1">
+  <script type="module" src="./study.js?v=5.1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -57,9 +57,27 @@
         </h1>
         <figure class="scope" aria-hidden="true"><canvas></canvas><figcaption>L × R</figcaption></figure>
         <span class="side-note" aria-hidden="true">sound / moving image</span>
-        <div class="hero-credit"><span class="star" aria-hidden="true">✳</span><p>Beats for artists.<br>Music for picture.<br>Type in motion.</p></div>
+        <div class="hero-credit"><span class="star" aria-hidden="true">✳</span><div class="local-copy ">
+          <div id="credits-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>Beats for artists.<br>Music for picture.<br>Type in motion.</p></div>
+            <div lang="ru" hidden><p>Биты для артистов.<br>Музыка для видео.<br>Типографика в движении.</p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="credits-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="credits-copy">RU</button>
+          </div>
+        </div></div>
       </div>
-      <div class="intro"><p>I produce artists, score moving images and build my own <strong>audio tools.</strong></p><a class="action" href="#about">Inside the session <span aria-hidden="true">↓</span></a></div>
+      <div class="intro"><div class="local-copy ">
+          <div id="intro-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>I produce artists, score moving images and build my own <strong>audio tools.</strong></p></div>
+            <div lang="ru" hidden><p>Продюсирую артистов, пишу музыку для видео и разрабатываю свои <strong>аудиоинструменты.</strong></p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="intro-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="intro-copy">RU</button>
+          </div>
+        </div><a class="action" href="#about">Inside the session <span aria-hidden="true">↓</span></a></div>
     </section>
 
     <div class="splice" aria-hidden="true"><canvas></canvas><span class="edge-note">L / R</span></div>
@@ -67,11 +85,29 @@
     <section id="about" class="about chapters" aria-labelledby="about-title">
       <div class="work-intro about-intro">
         <h2 id="about-title" aria-label="Inside the session."><span data-morph>Inside</span><br><em>the session.</em></h2>
-        <div class="about-copy"><p>Sound is at the center of my work. I make beats, produce with artists and write music for ads and moving images. Each brief has its own rhythm.</p><p>On the visual side I work with covers, motion, editing and effects. Code and AI are also part of my studio. I use them to build tools and try ideas that would be difficult to sketch by hand.</p></div>
+        <div class="local-copy about-copy">
+          <div id="bio-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>Sound is at the center of my work. I make beats, produce with artists and write music for ads and moving images. Each brief has its own rhythm.</p><p>On the visual side I work with covers, motion, editing and effects. Code and AI are also part of my studio. I use them to build tools and try ideas that would be difficult to sketch by hand.</p></div>
+            <div lang="ru" hidden><p>В центре моей работы звук. Я делаю биты, продюсирую артистов и пишу музыку для рекламы и видео. У каждого проекта свой ритм.</p><p>В визуальных проектах я делаю обложки, моушн, монтаж и эффекты. Код и ИИ помогают мне собирать свои инструменты и пробовать идеи, которые сложно набросать вручную.</p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="bio-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="bio-copy">RU</button>
+          </div>
+        </div>
       </div>
       <div class="about-grid">
         <span class="about-ornament" aria-hidden="true">∿<i>+</i></span>
-        <p>Slub grew out of that process. It’s an audio plugin for samples and loops, and the part I’m most curious about is often what happens when a quick experiment takes a different turn.</p>
+        <div class="local-copy ">
+          <div id="slub-intro-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>Slub grew out of that process. It’s an audio plugin for samples and loops, and the part I’m most curious about is often what happens when a quick experiment takes a different turn.</p></div>
+            <div lang="ru" hidden><p>Так появился Slub, плагин для сэмплов и лупов. Самое интересное для меня начинается, когда быстрый эксперимент вдруг уходит в другую сторону.</p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="slub-intro-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="slub-intro-copy">RU</button>
+          </div>
+        </div>
         <div class="about-links"><a class="action" href="#music">Hear the work ↓</a><a class="action" href="#slub">Open the Slub case ↘</a></div>
       </div>
     </section>
@@ -81,7 +117,16 @@
       <a href="#avito"><em>Cut.</em><span>Music for Avito <b>↗</b></span></a>
     </aside>
     <section id="music" class="work chapters" aria-labelledby="music-title">
-      <div class="work-intro"><h2 id="music-title" aria-label="Music & sound."><span data-morph>Music</span> <em>& sound.</em></h2><p>Production, music for moving images and audio tools.</p></div>
+      <div class="work-intro"><h2 id="music-title" aria-label="Music & sound."><span data-morph>Music</span> <em>& sound.</em></h2><div class="local-copy chapter-copy">
+          <div id="music-intro-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>Production, music for moving images and audio tools.</p></div>
+            <div lang="ru" hidden><p>Продакшн, музыка для видео и аудиоинструменты.</p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="music-intro-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="music-intro-copy">RU</button>
+          </div>
+        </div></div>
       <div class="work-list">
         <details id="avito" name="projects">
           <summary><span class="discipline">Music for advertising</span><h3>Avito / Special Equipment</h3><span class="disclosure" aria-hidden="true"></span></summary>
@@ -151,7 +196,16 @@
       </div>
     </section>
     <section id="work" class="work chapters" aria-labelledby="work-title">
-      <div class="work-intro"><h2 id="work-title" aria-label="Design & motion."><span data-morph>Design</span> <em>& motion.</em></h2><p>Motion, typography, covers and photography.</p></div>
+      <div class="work-intro"><h2 id="work-title" aria-label="Design & motion."><span data-morph>Design</span> <em>& motion.</em></h2><div class="local-copy chapter-copy">
+          <div id="design-intro-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>Motion, typography, covers and photography.</p></div>
+            <div lang="ru" hidden><p>Моушн, типографика, обложки и фотография.</p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="design-intro-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="design-intro-copy">RU</button>
+          </div>
+        </div></div>
       <div class="work-list">
         <details id="colour-of-mind" name="projects">
           <summary><span class="discipline">Motion graphics</span><h3>Colour of Mind</h3><span class="disclosure" aria-hidden="true"></span></summary>
@@ -316,7 +370,16 @@
         <div class="folio-line"><span>Correspondence</span><span>Sound + image</span></div>
         <h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch<span class="spot-ink">.</span></em></h2>
         <span class="contact-mark" aria-hidden="true">✳</span>
-        <p>For music, motion<br>and collaborations.</p>
+        <div class="local-copy contact-note">
+          <div id="contact-intro-copy" class="case-description" aria-live="polite">
+            <div lang="en"><p>For music, motion<br>and collaborations.</p></div>
+            <div lang="ru" hidden><p>Для музыки, моушна<br>и совместных проектов.</p></div>
+          </div>
+          <div class="case-language" role="group" aria-label="Description language" hidden>
+            <button type="button" data-language="en" aria-pressed="true" aria-controls="contact-intro-copy">EN</button>
+            <button type="button" data-language="ru" aria-pressed="false" aria-controls="contact-intro-copy">RU</button>
+          </div>
+        </div>
       </div>
       <dl class="contact-list">
         <div><dt>Telegram</dt><dd>Link to come</dd></div>

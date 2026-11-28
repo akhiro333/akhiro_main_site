@@ -10,7 +10,7 @@ export function atmosphere(enabled) {
       node.className = character === ' ' ? 'glyph space' : 'glyph';
       node.textContent = node.dataset.letter = character === ' ' ? '\u00a0' : character;
       node.setAttribute('aria-hidden', 'true');
-      return { node, box: undefined, amount: 0, weight: 480, tilt: 0 };
+      return { node, box: undefined, amount: 0, weight: 600, tilt: 0 };
     });
     word.replaceChildren(...spans.map(({ node }) => node));
     return spans;
@@ -91,7 +91,7 @@ export function atmosphere(enabled) {
       const dist = pointer ? Math.hypot(pointer.x - box.x - box.width / 2, (pointer.y - box.y - box.height / 2) * 1.17) : reach;
       const target = Math.max(0, 1 - dist / reach) ** 1.65;
       letter.amount = Math.abs(letter.amount - target) < .003 ? target : letter.amount + (target - letter.amount) * (1 - Math.exp(-dt / 125));
-      const weight = 480 + 4 * Math.round(letter.amount * 72);
+      const weight = 600 + 4 * Math.round(letter.amount * 67);
       const tilt = Math.round(letter.amount * 58) / 4;
       if (weight !== letter.weight) letter.node.style.setProperty('--weight', weight);
       if (tilt !== letter.tilt) letter.node.style.setProperty('--tilt', -tilt + 'deg');
@@ -190,7 +190,7 @@ export function atmosphere(enabled) {
     paint(performance.now());
     for (const letter of letters) {
       letter.amount = 0;
-      letter.weight = 480;
+      letter.weight = 600;
       letter.tilt = 0;
       letter.node.style.removeProperty('--weight');
       letter.node.style.removeProperty('--tilt');
