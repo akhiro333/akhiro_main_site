@@ -1,139 +1,180 @@
-const canvas = document.querySelector('canvas');
+const toggle = document.querySelector('.motion-toggle');
+const canvas = document.querySelector('.trail');
 const ctx = canvas.getContext('2d');
-const button = document.querySelector('button');
-const hint = document.querySelector('.hint');
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-let paused = motionPreference.matches;
-const W = 560, H = 370;
-const glyphs = [];
-const ink = document.createElement('canvas');
-ink.width = W * 2;
-ink.height = H * 2;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const preferenceKey = 'portfolio-motion';
+const baseWeight = 600;
+const ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+const glyphs = [...document.querySelectorAll('[data-morph]')].flatMap(word => {
+  word.classList.add('word');
+  const letters = [...word.textContent].map(letter => {
+    const glyph = document.createElement('span');
+    glyph.className = 'glyph';
+    glyph.textContent = letter;
+    glyph.dataset.letter = letter;
+    return { glyph, x: 0, y: 0, weight: baseWeight };
+  });
+  word.replaceChildren(...letters.map(({ glyph }) => glyph));
+  return letters;
+});
 
-function drawSpecimen() {
-  const mask = document.createElement('canvas');
-  mask.width = W;
-  mask.height = H;
-  const g = mask.getContext('2d', { willReadFrequently: true });
-  g.translate(280, 195);
-  function shape(path, color) {
-    g.fillStyle = color;
-    g.fill(new Path2D(path));
-  }
-  function curve(path, width, color) {
-    g.strokeStyle = color;
-    g.lineWidth = width;
-    g.lineCap = 'round';
-    g.stroke(new Path2D(path));
-  }
-  for (const side of [-1, 1]) {
-    g.save();
-    g.scale(side, 1);
-    shape('M3 9 Q43 -63 135 -118 Q202 -161 251 -161 Q259 -155 244 -125 Q228 -75 210 -51 Q212 -44 197 -39 Q199 -29 183 -26 Q181 -15 166 -13 Q143 4 100 21 Q58 43 8 35 Z', '#333333');
-    shape('M6 19 Q65 -2 153 0 Q183 -2 182 18 Q187 29 175 38 Q180 50 165 54 Q170 67 154 71 Q155 83 140 88 Q132 105 115 102 Q101 104 87 128 Q83 137 83 122 Q81 109 69 108 Q44 104 28 75 Q13 47 6 26 Z', '#494949');
-    for (const [x, y] of [[238,-144],[224,-104],[204,-72],[184,-47],[160,-24],[139,-9],[169,18],[153,49],[132,72],[102,92],[77,98]]) {
-      curve('M8 20 Q'+(x*.53)+' '+(y*.22-7)+' '+x+' '+y, 2.8, '#efefef');
-    }
-    curve('M25 1 Q96 -58 144 -85 Q182 -104 225 -122 M62 17 Q110 -10 134 -28', 2, '#aaaaaa');
-    for (let i=0;i<11;i++) {
-      const x=235-i*6.1, y=-135+i*10.1;
-      g.fillStyle='#eeeeee';
-      g.beginPath(); g.ellipse(x,y,4+(i%3)*1.3,2.5,-.75,0,Math.PI*2);g.fill();
-    }
-    curve('M2 -19 Q12 -53 29 -60', 2.2, '#191919');
-    g.restore();
-  }
-  shape('M0 -27 Q10 -23 7 -9 Q15 6 7 28 Q5 62 0 78 Q-5 62 -7 28 Q-15 6 -7 -9 Q-10 -23 0 -27 Z','#070707');
-  const pixels = g.getImageData(0,0,W,H).data;
-  const stamp = ink.getContext('2d');
-  stamp.scale(2,2);
-  stamp.font = '7px monospace';
-  stamp.fillStyle = '#121210';
-  const marks = ['.·:','-/+:','i!1l','rsvx','8%&#@'];
-  for (let y=3;y<H;y+=5.6) {
-    for (let x=2;x<W;x+=4.4) {
-      const k=4*(Math.floor(y)*W+Math.floor(x));
-      if (pixels[k+3]<90) continue;
-      const hash=Math.abs(Math.sin(Math.floor(x)*91+Math.floor(y)*37)*43758.5453)%1;
-      const vein=(Math.sin(x*.18+y*.25)+1)*.09;
-      const value=Math.max(0, Math.min(.99,(1-pixels[k]/255)*.84+hash*.28-vein));
-      const row=marks[Math.floor(value*marks.length)];
-      const char=row[Math.floor(hash*row.length)];
-      glyphs.push({x,y,char,hash});
-      stamp.fillText(char,x,y);
-    }
+let enabled = false;
+let points = [];
+let lastPoint;
+let pointer;
+let frame = 0;
+let lastFrame = 0;
+let ratio = 1;
+let markIndex = 0;
+const marks = '+.:/·+·:*·/-·';
+const trailLife = 470;
+
+function measureGlyphs() {
+  for (const letter of glyphs) {
+    const box = letter.glyph.getBoundingClientRect();
+    letter.x = box.left + window.scrollX + box.width / 2;
+    letter.y = box.top + window.scrollY + box.height / 2;
   }
 }
-drawSpecimen();
 
-let width, height, scale, cx, cy, ratio;
-let pulse = null, raf = 0, last = -Infinity;
-let elapsed = 0, previousTime = null;
-const angle = -.16;
 function resize() {
-  const rect = canvas.getBoundingClientRect();
-  width = rect.width; height = rect.height;
-  ratio = Math.min(2,window.devicePixelRatio || 1);
-  canvas.width = Math.round(width*ratio); canvas.height = Math.round(height*ratio);
-  scale = Math.min(width*(width<620?.94:.47)/W, height*.53/H);
-  cx=width*(width<620?.54:.575); cy=height*(width<620?.51:.48);
-  render(performance.now());
+  ratio = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(innerWidth * ratio);
+  canvas.height = Math.round(innerHeight * ratio);
+  canvas.style.width = innerWidth + 'px';
+  canvas.style.height = innerHeight + 'px';
+  ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
+  measureGlyphs();
 }
-function render(time) {
-  ctx.setTransform(ratio,0,0,ratio,0,0);
-  ctx.clearRect(0,0,width,height);
-  ctx.translate(cx,cy);
-  ctx.rotate(angle);
-  const breathing=paused?1:.975+.025*Math.cos(elapsed*.0017);
-  ctx.scale(scale*breathing,scale);
-  ctx.translate(-W/2,-H/2);
-  if (pulse && (time-pulse.start)>1050) pulse=null;
-  if (!pulse || paused) {
-    ctx.drawImage(ink,0,0,W,H);
-    return;
+
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(draw);
+}
+
+function draw(now) {
+  frame = 0;
+  const blend = 1 - Math.exp(-Math.min(40, now - lastFrame || 16) / 95);
+  lastFrame = now;
+  if (pointer?.expires < now) pointer = undefined;
+  const radius = Math.max(68, Math.min(132, innerWidth * .085));
+  let changing = false;
+
+  for (const letter of glyphs) {
+    const distance = pointer ? Math.hypot(pointer.x - letter.x, pointer.y - letter.y) : radius;
+    const proximity = Math.max(0, 1 - distance / radius);
+    const target = Math.round(baseWeight - 290 * proximity ** 1.55);
+    const next = Math.abs(target - letter.weight) < 1 ? target : letter.weight + (target - letter.weight) * blend;
+    if (Math.round(next) !== Math.round(letter.weight)) {
+      letter.glyph.style.setProperty('--weight', Math.round(next));
+    }
+    letter.weight = next;
+    changing ||= next !== target;
   }
-  const age=Math.max(0,(time-pulse.start)/1050);
-  const strength=Math.pow(1-age,2);
-  ctx.font='7px monospace';
-  ctx.fillStyle='#121210';
-  for (const dot of glyphs) {
-    const dx=dot.x-pulse.x,dy=dot.y-pulse.y;
-    const distance=Math.hypot(dx,dy);
-    const force=Math.max(0,1-distance/160)*strength*(18+dot.hash*63);
-    ctx.fillText(dot.char,dot.x+dx/(distance||1)*force,dot.y+dy/(distance||1)*force);
+
+  if (points.length && ctx) {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    points = points.filter(point => now - point.time < trailLife);
+    ctx.font = '10px Departure, monospace';
+    for (const point of points) {
+      const age = Math.max(0, (now - point.time) / trailLife);
+      ctx.globalAlpha = (1 - age) ** 2 * (point.accent ? .85 : .36);
+      ctx.fillStyle = point.accent ? accent : ink;
+      ctx.fillText(point.mark, point.x + 8, point.y + 12 + age * 4);
+    }
   }
+
+  if (enabled && (changing || points.length || pointer?.expires)) schedule();
 }
-function tick(time) {
-  raf=0;
-  if(previousTime!==null) elapsed+=Math.min(100,time-previousTime);
-  previousTime=time;
-  if (time-last>=32) {render(time);last=time;}
-  if (!paused && !document.hidden) raf=requestAnimationFrame(tick);
+
+function stamp(x, y, time) {
+  if (points.length >= 24) points.shift();
+  const i = markIndex++;
+  points.push({ x, y, time, mark: marks[i % marks.length], accent: i % 11 === 0 });
 }
-function sync() {
-  cancelAnimationFrame(raf);
-  previousTime=null; pulse=null;
-  button.setAttribute('aria-pressed',String(paused));
-  button.setAttribute('aria-label','Freeze motion');
-  button.textContent=paused?'Resume motion':'Freeze motion';
-  hint.textContent=paused?'Still frame':'↳ move or tap to scatter';
-  render(performance.now());
-  if(!paused && !document.hidden) raf=requestAnimationFrame(tick);
+
+function track(event) {
+  if (!enabled || event.target.closest('header, .skip')) return;
+  const touch = event.pointerType === 'touch';
+  if (touch && event.type !== 'pointerdown') return;
+  const time = performance.now();
+  pointer = { x: event.pageX, y: event.pageY, expires: touch ? time + 340 : undefined };
+  const x = event.clientX, y = event.clientY;
+
+  if (touch || !lastPoint || Math.hypot(x - lastPoint.x, y - lastPoint.y) > 22) {
+    if (touch) {
+      stamp(x - 11, y - 9, time);
+      stamp(x + 5, y + 3, time);
+    } else {
+      stamp(x, y, time);
+    }
+    lastPoint = { x, y };
+  }
+  schedule();
 }
-function scatter(e) {
-  if(paused) return;
-  const rect=canvas.getBoundingClientRect();
-  const dx=(e.clientX-rect.left-cx)/scale,dy=(e.clientY-rect.top-cy)/scale;
-  let x=W/2+dx*Math.cos(angle)+dy*Math.sin(angle);
-  let y=H/2-dx*Math.sin(angle)+dy*Math.cos(angle);
-  if(e.type==='pointerdown'){x=Math.max(75,Math.min(W-75,x));y=Math.max(75,Math.min(H-75,y));}
-  else if(x<0||x>W||y<0||y>H) return;
-  pulse={x,y,start:performance.now()};
+
+function resetPointer() {
+  pointer = lastPoint = undefined;
+  if (enabled) schedule();
 }
-canvas.addEventListener('pointermove',scatter);
-canvas.addEventListener('pointerdown',scatter);
-button.addEventListener('click',()=>{paused=!paused;sync();});
-motionPreference.addEventListener('change',()=>{paused=motionPreference.matches;sync();});
-document.addEventListener('visibilitychange',sync);
-new ResizeObserver(resize).observe(canvas);
-resize();sync();
+
+function setMotion(value) {
+  enabled = value;
+  if (!enabled) document.documentElement.dataset.motion = 'off';
+  else if (!document.documentElement.dataset.motion) document.documentElement.dataset.motion = 'on';
+  else document.documentElement.dataset.motion = 'running';
+  toggle.textContent = enabled ? 'Pause motion' : 'Play motion';
+  if (enabled) return;
+  cancelAnimationFrame(frame);
+  frame = 0;
+  points = [];
+  resetPointer();
+  for (const letter of glyphs) {
+    letter.weight = baseWeight;
+    letter.glyph.style.removeProperty('--weight');
+  }
+  ctx?.clearRect(0, 0, innerWidth, innerHeight);
+}
+
+function savedMotion() {
+  try { return sessionStorage.getItem(preferenceKey); } catch { return null; }
+}
+
+const preference = savedMotion();
+setMotion(preference === 'on' || (preference === null && !reduced.matches));
+toggle.hidden = false;
+toggle.addEventListener('click', () => {
+  setMotion(!enabled);
+  try { sessionStorage.setItem(preferenceKey, enabled ? 'on' : 'off'); } catch {}
+});
+reduced.addEventListener('change', () => setMotion(!reduced.matches));
+resize();
+document.fonts.ready.then(measureGlyphs);
+document.querySelector('h1').parentElement.addEventListener('animationend', measureGlyphs, { once: true });
+window.addEventListener('resize', resize);
+document.addEventListener('pointermove', track, { passive: true });
+document.addEventListener('pointerdown', track, { passive: true });
+document.documentElement.addEventListener('pointerleave', event => {
+  if (event.pointerType !== 'touch') resetPointer();
+});
+document.querySelector('.masthead').addEventListener('pointerenter', resetPointer);
+window.addEventListener('scroll', resetPointer, { passive: true });
+
+function openLinkedProject() {
+  const project = document.getElementById(location.hash.slice(1));
+  if (!(project instanceof HTMLDetailsElement)) return;
+  project.open = true;
+  requestAnimationFrame(() => project.scrollIntoView({ block: 'start' }));
+}
+openLinkedProject();
+window.addEventListener('hashchange', openLinkedProject);
+
+for (const project of document.querySelectorAll('details')) {
+  project.addEventListener('toggle', () => {
+    if (!project.open || !enabled || reduced.matches) return;
+    project.lastElementChild.animate(
+      [{ opacity: 0, transform: 'translateY(5px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 230, easing: 'ease-out' }
+    );
+  });
+}
