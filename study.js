@@ -1,5 +1,5 @@
 import { attachCases } from './cases.js?v=4';
-import { atmosphere } from './atmosphere.js?v=4';
+import { atmosphere } from './atmosphere.js?v=4.1';
 
 const root = document.documentElement;
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');

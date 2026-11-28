@@ -192,6 +192,7 @@ export function atmosphere(enabled) {
     const buffer = overlay.getContext('2d');
     if (!buffer) return;
     buffer.font = 'italic 25px Instrument, serif';
+    buffer.letterSpacing = (parseFloat(style.letterSpacing) || 0) / size + 'px';
     buffer.fillStyle = ink;
     buffer.fillText(pixel.textContent.trim(), 2, 25);
     overlay.style.width = overlay.width * size + 'px';
