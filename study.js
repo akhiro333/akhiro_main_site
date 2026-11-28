@@ -1,5 +1,6 @@
 import { attachCases } from './cases.js?v=4.2';
-import { atmosphere } from './atmosphere.js?v=4.1';
+import { atmosphere } from './atmosphere.js?v=5';
+import { score } from './score.js?v=5';
 
 const root = document.documentElement;
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -7,7 +8,6 @@ const motion = document.querySelector('.motion-toggle');
 const sound = document.querySelector('.sound-toggle');
 const theme = document.querySelector('.theme-toggle');
 const entry = document.querySelector('.entry');
-const splice = document.querySelector('.splice');
 const allLinks = [...document.querySelectorAll('nav a')];
 const sections = allLinks.map(link => document.getElementById(link.hash.slice(1)));
 let motionOn, audio, scrollFrame = 0;
@@ -41,7 +41,7 @@ function playCue(navigate = false) {
 
 function updateSound() {
   sound.setAttribute('aria-pressed', String(soundOn));
-  sound.textContent = soundOn ? 'Sound on' : 'Sound off';
+  sound.title = soundOn ? 'Mute interface sound' : 'Enable interface sound';
 }
 updateSound();
 sound.addEventListener('click', () => {
@@ -67,7 +67,7 @@ function setMotion(on) {
   motionOn = on;
   root.dataset.motion = on ? 'on' : 'off';
   motion.setAttribute('aria-pressed', String(!on));
-  if (!on) entry.hidden = true;
+  if (!on) root.classList.remove('opening');
   updateScroll();
   document.dispatchEvent(new Event('motionchange'));
 }
@@ -93,11 +93,7 @@ function updateScroll() {
   }
   const progress = scrollY / Math.max(1, root.scrollHeight - innerHeight);
   root.style.setProperty('--reading', Math.min(1, Math.max(0, progress)));
-  if (motionOn) {
-    const y = splice.getBoundingClientRect().top;
-    const amount = Math.max(-1, Math.min(1, (innerHeight * .5 - y) / innerHeight));
-    splice.style.setProperty('--travel', amount * Math.min(250, innerWidth * .29) + 'px');
-  }
+
 }
 
 window.addEventListener('scroll', () => {
@@ -109,14 +105,11 @@ new ResizeObserver(updateScroll).observe(document.querySelector('main'));
 const observer = new IntersectionObserver(entries => {
   for (const item of entries) {
     if (!item.isIntersecting) continue;
-    if (motionOn) item.target.animate(
-      [{ opacity: .42, transform: 'translateY(32px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 760, easing: 'cubic-bezier(.19,.79,.25,1)' }
-    );
+    if (motionOn) item.target.classList.add('in-view');
     observer.unobserve(item.target);
   }
 }, { rootMargin: '0px 0px -8% 0px' });
-for (const section of document.querySelectorAll('.chapters .work-intro, .about-grid')) observer.observe(section);
+for (const section of document.querySelectorAll('.chapters .work-intro, .about-grid, .sound-cut, .contact-print, .work-list summary')) observer.observe(section);
 
 function jump(id, smooth) {
   const target = document.getElementById(id);
@@ -143,18 +136,19 @@ attachCases(() => motionOn);
 atmosphere(() => motionOn);
 if (location.hash) requestAnimationFrame(() => jump(location.hash.slice(1), false));
 
-function reveal() {
-  root.classList.add('intro-ready');
-  entry.classList.add('leaving');
-  setTimeout(() => { entry.hidden = true; }, 590);
-}
-if (motionOn && !location.hash && !stored('session', 'folio-entered')) {
+score(() => motionOn);
+if (root.classList.contains('opening')) {
   stored('session', 'folio-entered', 'yes');
-  entry.hidden = false;
-  root.classList.add('entering');
-  const timeout = setTimeout(reveal, 2030);
-  entry.addEventListener('pointerdown', () => { clearTimeout(timeout); reveal(); }, { once: true });
-  document.addEventListener('keydown', () => { clearTimeout(timeout); reveal(); }, { once: true });
-} else {
-  root.classList.add('intro-ready');
+  function reveal() {
+    clearTimeout(timer);
+    entry.classList.add('closing');
+    root.classList.remove('opening');
+    root.classList.add('introduced');
+    setTimeout(() => entry.classList.remove('closing'), 520);
+    entry.removeEventListener('pointerdown', reveal);
+    document.removeEventListener('keydown', reveal);
+  }
+  const timer = setTimeout(reveal, Math.max(0, 2360 - performance.now()));
+  entry.addEventListener('pointerdown', reveal);
+  document.addEventListener('keydown', reveal);
 }

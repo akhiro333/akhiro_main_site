@@ -7,16 +7,28 @@
   <meta name="description" content="Music production, sound for moving images, graphics and audio tools.">
   <title>Sound / Visual work</title>
   <link rel="icon" href="data:,">
-  <script>try{document.documentElement.dataset.theme=localStorage.getItem('folio-theme')||'light'}catch{}</script>
-  <link rel="preload" href="./fonts/recursive/Recursive-Sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=4.1">
-  <script type="module" src="./study.js?v=4.2"></script>
+  <script>
+    const page = document.documentElement;
+    try {
+      page.dataset.theme = localStorage.getItem('folio-theme') || 'light';
+      const motion = sessionStorage.getItem('folio-motion');
+      if (!location.hash && !sessionStorage.getItem('folio-entered') &&
+          (motion === 'on' || (!motion && !matchMedia('(prefers-reduced-motion: reduce)').matches))) {
+        page.classList.add('opening');
+        setTimeout(() => page.classList.remove('opening'), 3400);
+      }
+    } catch {}
+  </script>
+  <style>.entry{display:none}html.opening .entry{display:grid;position:fixed;inset:0;z-index:5;background:#fdfdfd}html.opening[data-theme=dark] .entry{background:#080808}</style>
+  <link rel="preload" href="./fonts/sprat/SpratVF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=5">
+  <script type="module" src="./study.js?v=5"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="entry" aria-hidden="true" hidden>
-    <div class="entry-stage"><i></i><i></i><i></i><i></i><span class="entry-cross">+</span></div>
-    <div class="entry-inner"><span>Loading</span><span class="entry-signal">. . . / / / &gt; &gt; &gt; o o o</span></div>
+  <div class="entry" aria-hidden="true">
+    <div class="entry-print"><span class="entry-hear">hear</span><i></i><em>see.</em></div>
+    <div class="entry-scale"><span>sound</span><b></b><span>image</span></div>
   </div>
   <canvas class="trail" aria-hidden="true"></canvas>
   <header class="masthead">
@@ -28,8 +40,8 @@
       <a href="#contact">Contact</a>
     </nav>
     <div class="settings" hidden>
-      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false">Theme</button>
-      <button class="sound-toggle" type="button" aria-label="Interface sound" aria-pressed="false">Sound off</button>
+      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><i class="sun" aria-hidden="true">☼</i><span class="switch-track" aria-hidden="true"></span></button>
+      <button class="sound-toggle" type="button" aria-label="Interface sound" aria-pressed="false" title="Switch interface sound"><i class="speaker" aria-hidden="true"></i><span class="switch-track" aria-hidden="true"></span></button>
       <button class="motion-toggle" type="button" aria-label="Pause motion" aria-pressed="false">Motion</button>
     </div>
     <div class="reading-line" aria-hidden="true"></div>
@@ -37,25 +49,20 @@
   <main id="main" class="sheet">
     <section id="index" aria-labelledby="title">
       <div class="hero">
-        <h1 id="title" class="headline" aria-label="Sound comes first.">
-          <span class="line line-sound" data-morph>Sound</span>
-          <span class="line line-visual"><span data-morph>comes</span> <em data-pixel>first.<canvas aria-hidden="true"></canvas></em></span>
+        <div class="folio-line"><span>Independent producer &amp; designer</span><span>Selected works</span></div>
+        <h1 id="title" class="headline" aria-label="I hear it before I see it.">
+          <span class="line line-sound"><span data-morph>I hear it</span></span>
+          <span class="line line-before"><i aria-hidden="true"></i>be<span class="spot-ink">f</span>ore</span>
+          <span class="line line-visual"><span data-morph>I</span> <em data-pixel><span class="pen-ink">see it.</span><i aria-hidden="true"></i><span class="pixel-slice" aria-hidden="true"><canvas></canvas></span></em></span>
         </h1>
-        <div class="hero-score" aria-hidden="true"><span class="score-loop">∿</span><span class="score-stroke">:</span><pre class="score-ascii">        . . .        +
-     . + o o + .
-  . + o   .   o + .    .
-  + o   .   .   o +
-  . +   . + .   + .  > >
-     . +     + .
-  /      . .           +
-         .</pre><span class="score-point">+</span></div>
+        <figure class="scope" aria-hidden="true"><canvas></canvas><figcaption>L × R</figcaption></figure>
+        <span class="side-note" aria-hidden="true">sound / moving image</span>
+        <div class="hero-credit"><span class="star" aria-hidden="true">✳</span><p>Beats for artists.<br>Music for picture.<br>Type in motion.</p></div>
       </div>
-      <div class="intro"><p>I produce artists, write music for moving images and make graphics move. I’m also building my own audio tools.</p><a class="action" href="#about">About me <span aria-hidden="true">↓</span></a></div>
+      <div class="intro"><p>I produce artists, score moving images and build my own <strong>audio tools.</strong></p><a class="action" href="#about">Inside the session <span aria-hidden="true">↓</span></a></div>
     </section>
 
-    <div class="splice" aria-hidden="true"><pre class="splice-type">. . .    / / /    + ++ +++  &gt;&gt;&gt;  oo ooo ooooo ooo oo  &lt;&lt;&lt;  +++ ++ +    / / /    . . .
-      . .   / /   + ++       &gt;  &gt;&gt;  &gt;&gt;  ooo ooo  &lt;&lt;  &lt;&lt;  &lt;       ++ +   / /   . .
-            .   /    +        .   &gt;   oo  o  oo   &lt;   .        +    /   .</pre><span class="splice-cue">+</span></div>
+    <div class="splice" aria-hidden="true"><canvas></canvas><span class="edge-note">L / R</span></div>
 
     <section id="about" class="about chapters" aria-labelledby="about-title">
       <div class="work-intro about-intro">
@@ -68,6 +75,11 @@
         <div class="about-links"><a class="action" href="#music">Hear the work ↓</a><a class="action" href="#slub">Open the Slub case ↘</a></div>
       </div>
     </section>
+    <aside class="sound-cut" aria-label="Studio work">
+      <a href="#slub"><span class="cut-type">Loop</span><span>Slub <b>↗</b></span></a>
+      <span class="cut-spool" aria-hidden="true">◎</span>
+      <a href="#avito"><em>Cut.</em><span>Music for Avito <b>↗</b></span></a>
+    </aside>
     <section id="music" class="work chapters" aria-labelledby="music-title">
       <div class="work-intro"><h2 id="music-title" aria-label="Music & sound."><span data-morph>Music</span> <em>& sound.</em></h2><p>Production, music for moving images and audio tools.</p></div>
       <div class="work-list">
@@ -300,7 +312,12 @@
       </div>
     </section>
     <section id="contact" class="contact chapters" aria-labelledby="contact-title">
-      <div class="work-intro"><h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch.</em></h2><p>For music, motion and collaborations.</p></div>
+      <div class="contact-print">
+        <div class="folio-line"><span>Correspondence</span><span>Sound + image</span></div>
+        <h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch<span class="spot-ink">.</span></em></h2>
+        <span class="contact-mark" aria-hidden="true">✳</span>
+        <p>For music, motion<br>and collaborations.</p>
+      </div>
       <dl class="contact-list">
         <div><dt>Telegram</dt><dd>Link to come</dd></div>
         <div><dt>Instagram</dt><dd>Link to come</dd></div>

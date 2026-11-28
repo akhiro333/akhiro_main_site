@@ -7,20 +7,32 @@ export function atmosphere(enabled) {
     word.classList.add('word');
     const spans = [...word.textContent].map(character => {
       const node = document.createElement('span');
-      node.className = 'glyph';
+      node.className = character === ' ' ? 'glyph space' : 'glyph';
       node.textContent = node.dataset.letter = character === ' ' ? '\u00a0' : character;
       node.setAttribute('aria-hidden', 'true');
-      return { node, box: undefined, amount: 0, weight: 600, tilt: 0 };
+      return { node, box: undefined, amount: 0, weight: 480, tilt: 0 };
     });
     word.replaceChildren(...spans.map(({ node }) => node));
     return spans;
   });
 
-  const gridX = 10, gridY = 12, lifetime = 2260;
+  const gridX = 9, gridY = 10, lifetime = 1650;
   const cells = new Map();
   let pointer, tail, bounds, spliceBox, occupied = [];
   let frame = 0, last = 0, measure = true;
   let ink = '#000';
+  const stamps = document.createElement('canvas');
+  const symbols = ['o', '>', '−', '·'];
+  function prepareStamps() {
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    stamps.width = 14 * symbols.length * scale;
+    stamps.height = 16 * scale;
+    const brush = stamps.getContext('2d');
+    brush.scale(scale, scale);
+    brush.fillStyle = ink;
+    brush.font = '9px Departure, monospace';
+    symbols.forEach((symbol, index) => brush.fillText(symbol, index * 14 + 1, 11));
+  }
 
   function resize() {
     const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -29,7 +41,7 @@ export function atmosphere(enabled) {
     canvas.style.width = innerWidth + 'px';
     canvas.style.height = innerHeight + 'px';
     ctx?.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (ctx) ctx.font = '9px Departure, monospace';
+    prepareStamps();
     bounds = undefined;
     measure = true;
     drawPixel();
@@ -55,16 +67,18 @@ export function atmosphere(enabled) {
     if (measure && (pointer || cells.size)) refresh();
 
     if (pointer) {
-      tail ||= { x: pointer.x, y: pointer.y };
-      const mix = 1 - Math.exp(-dt / 68);
-      const dx = (pointer.x - tail.x) * mix;
-      const dy = (pointer.y - tail.y) * mix;
-      const distance = Math.hypot(dx, dy);
-      if (distance > 1.1 || pointer.fresh) {
-        const steps = Math.max(1, Math.min(16, Math.ceil(distance / 4)));
-        for (let i = 1; i <= steps; i++) stamp(tail.x + dx * i / steps, tail.y + dy * i / steps, now, distance);
+      // Integrate the spring in small steps, including the turn after the hand stops.
+      tail ||= { x: pointer.x, y: pointer.y, vx: 0, vy: 0 };
+      const steps = Math.ceil(dt / 8);
+      const h = dt / steps / 1000;
+      for (let i = 0; i < steps; i++) {
+        tail.vx += ((pointer.x - tail.x) * 245 - tail.vx * 18) * h;
+        tail.vy += ((pointer.y - tail.y) * 245 - tail.vy * 18) * h;
+        const dx = tail.vx * h, dy = tail.vy * h;
         tail.x += dx;
         tail.y += dy;
+        if (Math.hypot(dx, dy) > .17 || pointer.fresh)
+          stamp(tail.x + scrollX, tail.y + scrollY, now, tail.vx, tail.vy);
       }
       pointer.fresh = false;
     }
@@ -77,8 +91,8 @@ export function atmosphere(enabled) {
       const dist = pointer ? Math.hypot(pointer.x - box.x - box.width / 2, (pointer.y - box.y - box.height / 2) * 1.17) : reach;
       const target = Math.max(0, 1 - dist / reach) ** 1.65;
       letter.amount = Math.abs(letter.amount - target) < .003 ? target : letter.amount + (target - letter.amount) * (1 - Math.exp(-dt / 125));
-      const weight = 600 + Math.round(letter.amount * 270);
-      const tilt = Math.round(letter.amount * 145) / 10;
+      const weight = 480 + 4 * Math.round(letter.amount * 72);
+      const tilt = Math.round(letter.amount * 58) / 4;
       if (weight !== letter.weight) letter.node.style.setProperty('--weight', weight);
       if (tilt !== letter.tilt) letter.node.style.setProperty('--tilt', -tilt + 'deg');
       letter.weight = weight;
@@ -86,12 +100,15 @@ export function atmosphere(enabled) {
       moving ||= target !== letter.amount;
     }
     paint(now);
-    if (moving || cells.size || pointer?.expires || (pointer && tail && Math.hypot(pointer.x - tail.x, pointer.y - tail.y) > 1.1)) schedule();
+    const springMoving = pointer && tail && (
+      Math.hypot(pointer.x - tail.x, pointer.y - tail.y) > 1 || Math.hypot(tail.vx, tail.vy) > 8
+    );
+    if (moving || cells.size || pointer?.expires || springMoving) schedule();
   }
 
-  function stamp(x, y, now, speed) {
+  function stamp(x, y, now, vx, vy) {
     const col = Math.round(x / gridX), row = Math.round(y / gridY);
-    const width = 47 + Math.min(13, speed * .27);
+    const width = 36 + Math.min(17, Math.hypot(vx, vy) * .012);
     for (let j = -5; j <= 5; j++) {
       for (let i = -6; i <= 6; i++) {
         const gx = (col + i) * gridX, gy = (row + j) * gridY;
@@ -101,7 +118,7 @@ export function atmosphere(enabled) {
         const old = cells.get(key);
         if (old && old.force - (now - old.time) / lifetime > force - .055) continue;
         if (!old && cells.size >= 1550) cells.delete(cells.keys().next().value);
-        cells.set(key, { x: gx, y: gy, force, time: now, accent: Math.abs(key) % 137 === 0 });
+        cells.set(key, { x: gx, y: gy, force, time: now, dx: Math.tanh(vx / 1250) * 8, dy: Math.tanh(vy / 1250) * 8 });
       }
     }
   }
@@ -123,22 +140,26 @@ export function atmosphere(enabled) {
     if (bounds) ctx.clearRect(...bounds);
     bounds = undefined;
     let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
-    for (const [key, { x, y, force, time, accent }] of cells) {
+    const tile = stamps.width / symbols.length;
+    for (const [key, cell] of cells) {
+      const { force, time } = cell;
       const age = (now - time) / lifetime;
-      const ripple = Math.sin(x / 23 + y / 20 - age * 6) * .035;
-      const power = force - age + ripple;
-      if (power <= .05) {
+      const recoil = Math.sin(age * Math.PI * 2) * (1 - age);
+      const x = Math.round(cell.x - scrollX + cell.dx * recoil);
+      const y = Math.round(cell.y - scrollY + cell.dy * recoil);
+      const power = force - age * .84;
+      if (age >= 1 || power <= .05) {
         cells.delete(key);
         continue;
       }
-      const char = power > .58 ? 'o' : power > .33 ? '>' : power > .13 ? '−' : '·';
-      ctx.fillStyle = accent && power > .65 ? '#ff005e' : ink;
-      ctx.globalAlpha = Math.min(.39, power * .58) * shade(x, y);
-      ctx.fillText(char, x, y + 6);
+      if (y < -12 || y > innerHeight + 12) continue;
+      const symbol = power > .58 ? 0 : power > .33 ? 1 : power > .13 ? 2 : 3;
+      ctx.globalAlpha = Math.min(.56, power * .88) * shade(x, y);
+      ctx.drawImage(stamps, symbol * tile, 0, tile, stamps.height, x - 1, y - 5, 14, 16);
       left = Math.min(left, x); top = Math.min(top, y);
       right = Math.max(right, x + gridX); bottom = Math.max(bottom, y + gridY);
     }
-    if (cells.size) bounds = [left - 2, top - 4, right - left + 6, bottom - top + 7];
+    if (left !== Infinity) bounds = [left - 2, top - 7, right - left + 10, bottom - top + 13];
   }
 
   function track(event) {
@@ -146,12 +167,8 @@ export function atmosphere(enabled) {
     const touch = event.pointerType === 'touch';
     if (touch && event.type !== 'pointerdown') return;
     const { clientX: x, clientY: y } = event;
-    if (!tail || Math.hypot(tail.x - x, tail.y - y) > 270) tail = { x, y };
+    if (tail && Math.hypot(tail.x - x, tail.y - y) > 400) tail = undefined;
     pointer = { x, y, fresh: !pointer || touch, expires: touch ? performance.now() + 570 : undefined };
-    if (event.target.closest('.splice')) {
-      splice.style.setProperty('--touch-x', (x - innerWidth / 2) * .12 + 'px');
-      splice.style.setProperty('--touch-y', (y - splice.getBoundingClientRect().top) * .1 + 'px');
-    }
     schedule();
   }
 
@@ -163,6 +180,7 @@ export function atmosphere(enabled) {
 
   function modeChanged() {
     ink = getComputedStyle(document.documentElement).getPropertyValue('--ink').trim();
+    prepareStamps();
     drawPixel();
     if (enabled()) return;
     cancelAnimationFrame(frame);
@@ -172,7 +190,7 @@ export function atmosphere(enabled) {
     paint(performance.now());
     for (const letter of letters) {
       letter.amount = 0;
-      letter.weight = 600;
+      letter.weight = 480;
       letter.tilt = 0;
       letter.node.style.removeProperty('--weight');
       letter.node.style.removeProperty('--tilt');
@@ -186,19 +204,32 @@ export function atmosphere(enabled) {
     const fontSize = parseFloat(style.fontSize);
     const rect = pixel.getBoundingClientRect();
     if (!rect.width) return;
-    const size = fontSize / 25;
-    overlay.width = Math.ceil(rect.width / size) + 6;
-    overlay.height = 35;
-    const buffer = overlay.getContext('2d');
+    // Threshold coverage before the cut swaps the outline for solid squares.
+    const cols = 26;
+    const size = fontSize / cols;
+    const pad = 3;
+    overlay.width = Math.ceil(rect.width / size) + pad * 2;
+    overlay.height = Math.ceil(cols * 1.09);
+    const buffer = overlay.getContext('2d', { willReadFrequently: true });
     if (!buffer) return;
-    buffer.font = 'italic 25px Instrument, serif';
+    buffer.font = 'italic ' + cols + 'px Instrument, serif';
     buffer.letterSpacing = (parseFloat(style.letterSpacing) || 0) / size + 'px';
+    buffer.fillStyle = '#000';
+    const baseline = Math.round(cols * .88);
+    buffer.fillText(pixel.firstChild.textContent, pad, baseline);
+    const { data } = buffer.getImageData(0, 0, overlay.width, overlay.height);
+    buffer.clearRect(0, 0, overlay.width, overlay.height);
     buffer.fillStyle = ink;
-    buffer.fillText(pixel.textContent.trim(), 2, 25);
+    for (let y = 0; y < overlay.height; y++) {
+      for (let x = 0; x < overlay.width; x++) {
+        if (data[(y * overlay.width + x) * 4 + 3] >= 98) buffer.fillRect(x, y, 1, 1);
+      }
+    }
     overlay.style.width = overlay.width * size + 'px';
     overlay.style.height = overlay.height * size + 'px';
-    overlay.style.left = -size * 2 + 'px';
-    overlay.style.top = (rect.height - 32 * size) / 2 + 'px';
+    overlay.style.left = -pad * size + 'px';
+    overlay.style.top = pixel.querySelector('i').offsetTop - baseline * size + 'px';
+
   }
 
   resize();
@@ -209,10 +240,6 @@ export function atmosphere(enabled) {
   document.addEventListener('pointerdown', track, { passive: true });
   document.documentElement.addEventListener('pointerleave', event => { if (event.pointerType !== 'touch') reset(); });
   document.querySelector('header').addEventListener('pointerenter', reset);
-  splice.addEventListener('pointerleave', () => {
-    splice.style.removeProperty('--touch-x');
-    splice.style.removeProperty('--touch-y');
-  });
   document.addEventListener('toggle', () => { measure = true; }, true);
   document.addEventListener('themechange', modeChanged);
   document.addEventListener('motionchange', modeChanged);
