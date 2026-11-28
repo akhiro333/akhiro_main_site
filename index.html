@@ -4,46 +4,186 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fdfdfd">
-  <meta name="description" content="A portfolio in music production, sound design, graphics and motion.">
+  <meta name="description" content="Music production, sound for moving images, graphics and audio tools.">
   <title>Index / Sound &amp; visual work</title>
   <link rel="icon" href="data:,">
-  <link rel="preload" href="./fonts/space-grotesk/SpaceGrotesk%5Bwght%5D.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./study.js" defer></script>
+  <link rel="preload" href="./fonts/recursive/Recursive-Sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css?v=2">
+  <script type="module" src="./study.js?v=2"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  <div class="entry" aria-hidden="true" hidden>
+    <div class="entry-inner"><span>Loading</span><span class="entry-signal">. . . / / / &gt; &gt; &gt; o o o</span></div>
+  </div>
   <canvas class="trail" aria-hidden="true"></canvas>
-  <div class="sheet">
-    <header class="masthead">
-      <nav aria-label="Main">
-        <a aria-current="page" href="./">Index</a>
-        <a href="./work/">Selected work</a>
-      </nav>
-      <button class="motion-toggle" type="button" aria-controls="main" hidden>Pause motion</button>
-    </header>
-    <main id="main" class="home">
+  <header class="masthead">
+    <nav aria-label="Main">
+      <a href="#index" aria-current="location">Index</a>
+      <a href="#work">Selected work</a>
+    </nav>
+    <button class="motion-toggle" type="button" hidden>Pause motion</button>
+    <div class="reading-line" aria-hidden="true"></div>
+  </header>
+  <main id="main" class="sheet">
+    <section id="index" aria-labelledby="title">
       <div class="hero">
-        <h1 class="headline">
+        <h1 id="title" aria-label="I make sound and images." class="headline">
           <span class="line line-intro">I make</span>
           <span class="line line-sound" data-morph>sound</span>
           <span class="line line-visual"><em>and</em> <span data-morph>images.</span></span>
         </h1>
+        <pre class="field-echo" aria-hidden="true">                .+oo++...
+                .
+
+
+
+   ++.oo+.
+.oo##o+ ..
+ oo.o. ++.   .
+   ++ ##    ..+
+      +o+.
+   +oo+o##o+
+ .. oooo++
++##oooooo
+  .</pre>
         <figure class="field">
-          <a href="./work/#field-notes" aria-label="See Field notes">
-            <span class="field-image">
-              <img src="./media/field.webp" width="850" height="478" alt="A pale flower and a thin line drawn across a dark field">
-              <span class="field-mark" aria-hidden="true">+</span>
+          <a href="#field-notes" aria-label="See Field notes">
+            <span class="field-stack">
+              <span class="field-image">
+                <img src="./media/field.webp" width="850" height="478" alt="A pale flower and a thin line drawn across a dark field">
+                <span class="field-mark" aria-hidden="true">+</span>
+              </span>
+              <span class="field-scan" aria-hidden="true"></span>
             </span>
-            <span class="field-caption"><span>Field notes</span><span aria-hidden="true">↗</span></span>
+            <span class="field-caption"><span>Field notes</span><span aria-hidden="true">↘</span></span>
           </a>
         </figure>
       </div>
       <div class="intro">
-        <p>I produce artists, write music for moving images and make graphics move. I’m also building Slub, a plugin for playing with samples and loops.</p>
-        <a class="action" href="./work/">Explore the work <span aria-hidden="true">↗</span></a>
+        <p>I produce artists, write music for moving images and make graphics move. I’m also building <a href="#slub">Slub</a>, a plugin for playing with samples and loops.</p>
+        <a class="action" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
       </div>
-    </main>
-  </div>
+    </section>
+
+    <div class="splice" aria-hidden="true">
+      <div class="splice-window"><pre class="splice-type">. . . .   / / /   + ++ +++  &gt;&gt;&gt;  oo ooo ooooo ooo oo  &lt;&lt;&lt;  +++ ++ +   / / /   . . . .
+      . . .  / / /   + ++     &gt;  &gt;&gt;  &gt;&gt;   ooo ooo   &lt;&lt;  &lt;&lt;  &lt;     ++ +   / / /  . . .
+          . .  / /    +      .     &gt;    oo  o  oo    &lt;     .      +    / /  . .</pre></div>
+      <span class="splice-cue">+</span>
+    </div>
+
+    <section id="work" class="work" aria-labelledby="work-title">
+      <div class="work-intro">
+        <h2 id="work-title" aria-label="Selected work."><span data-morph>Selected</span> <em>work.</em></h2>
+        <p>Production, motion and tools for making sound.</p>
+      </div>
+      <div class="work-list">
+        <details id="avito" name="projects">
+          <summary>
+            <span class="discipline">Music for advertising</span>
+            <h3>Avito / Special Equipment</h3>
+            <span class="disclosure" aria-hidden="true"></span>
+          </summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="avito-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="avito-description">RU</button>
+              </div>
+              <div id="avito-description" class="case-description" aria-live="polite">
+                <p lang="en">I wrote the music for this twenty-second spot. The edit moves from close-ups of machinery to animated product cards, with a pause for the closing line.</p>
+                <p lang="ru" hidden>Я написал музыку для этого двадцатисекундного ролика. В монтаже крупные планы техники сменяются анимированными карточками, а в конце появляется пауза для финальной реплики.</p>
+              </div>
+              <div class="wave-panel">
+                <div class="wave-info"><span>Music for the spot</span><span>Full mix</span></div>
+                <pre class="audio-wave" aria-hidden="true"></pre>
+              </div>
+            </div>
+            <figure class="case-media avito-media">
+            <video controls playsinline preload="none" poster="./media/avito-poster.webp" src="./media/avito.mp4" aria-label="Avito spot with sound"></video>
+          </figure>
+          </div>
+        </details>
+        <details id="colour-of-mind" name="projects">
+          <summary>
+            <span class="discipline">Motion graphics</span>
+            <h3>Colour of Mind</h3>
+            <span class="disclosure" aria-hidden="true"></span>
+          </summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="colour-of-mind-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="colour-of-mind-description">RU</button>
+              </div>
+              <div id="colour-of-mind-description" class="case-description" aria-live="polite">
+                <p lang="en">Thin tracking lines, grids and fragments of light sit over live action. Across five shots, the graphics move from close-ups of the figure to the scale of the space around it.</p>
+                <p lang="ru" hidden>Тонкие линии трекинга, сетки и вспышки света ложатся поверх живого видео. В пяти кадрах графика переходит от крупных планов героя к масштабу пространства вокруг него.</p>
+              </div>
+            </div>
+            <figure class="case-media colour-media">
+            <video muted loop playsinline controls preload="none" poster="./media/colour-poster.webp" src="./media/colour-1.mp4" aria-label="Colour of Mind, shot 1"></video>
+            <figcaption class="shots">
+              <span>Shot</span>
+              <div role="group" aria-label="Choose a shot">
+                <button type="button" data-shot="1" aria-pressed="true">01</button>
+                <button type="button" data-shot="2" aria-pressed="false">02</button>
+                <button type="button" data-shot="3" aria-pressed="false">03</button>
+                <button type="button" data-shot="6" aria-pressed="false">06</button>
+                <button type="button" data-shot="9" aria-pressed="false">09</button>
+              </div>
+            </figcaption>
+          </figure>
+          </div>
+        </details>
+        <details id="slub" name="projects">
+          <summary>
+            <span class="discipline">Audio software</span>
+            <h3>Slub</h3>
+            <span class="disclosure" aria-hidden="true"></span>
+          </summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="slub-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="slub-description">RU</button>
+              </div>
+              <div id="slub-description" class="case-description" aria-live="polite">
+                <p lang="en">An audio plugin I’m developing around samples and loops. The part I want to show is the session itself: loading a sound, trying different slices and following the unexpected results.</p>
+                <p lang="ru" hidden>Аудиоплагин для работы с сэмплами и лупами, который я сейчас разрабатываю. Хочу показать саму сессию: как загружаю звук, пробую разные слайсы и нахожу неожиданные результаты.</p>
+              </div>
+            </div>
+            <figure class="case-media pending-clip"><div>Session recording to come</div></figure>
+          </div>
+        </details>
+        <details id="field-notes" name="projects">
+          <summary>
+            <span class="discipline">Photography / Graphics</span>
+            <h3>Field notes</h3>
+            <span class="disclosure" aria-hidden="true"></span>
+          </summary>
+          <div class="project">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="field-notes-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="field-notes-description">RU</button>
+              </div>
+              <div id="field-notes-description" class="case-description" aria-live="polite">
+                <p lang="en">A study in drawing over photographs. A line follows the plants like a signal, and small marks change where your eye lands on the image.</p>
+                <p lang="ru" hidden>Серия экспериментов с графикой поверх фото. Линия проходит через растения как сигнал, а мелкие метки меняют то, куда падает взгляд.</p>
+              </div>
+            </div>
+            <figure class="case-media field-gallery">
+            <img src="./media/field.webp" width="850" height="478" loading="lazy" alt="A flower crossed by a fine waveform">
+            <img src="./media/field-detail.webp" width="900" height="506" loading="lazy" alt="A branch among small squares and thin plotted curves">
+            <figcaption>Two frames from the series</figcaption>
+          </figure>
+          </div>
+        </details>
+      </div>
+      <footer><a class="action" href="#index"><span aria-hidden="true">↑</span> Back to index</a></footer>
+    </section>
+  </main>
 </body>
 </html>
