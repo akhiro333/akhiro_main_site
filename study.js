@@ -1,4 +1,4 @@
-import { attachCases } from './cases.js?v=4';
+import { attachCases } from './cases.js?v=4.2';
 import { atmosphere } from './atmosphere.js?v=4.1';
 
 const root = document.documentElement;

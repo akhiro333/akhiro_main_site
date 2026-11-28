@@ -51,7 +51,7 @@ export function attachCases(motionEnabled) {
         for (const item of choices) item.setAttribute('aria-pressed', String(item === button));
         const clip = button.dataset.clip;
         video.poster = './media/v4/' + clip + '.webp';
-        video.src = './media/v4/' + clip + '.mp4';
+        video.src = './media/v4/' + clip + '.mp4?preview=2';
         video.setAttribute('aria-label', project.querySelector('h3').textContent + ', clip ' + button.textContent);
       }
       video.play().catch(() => {});
