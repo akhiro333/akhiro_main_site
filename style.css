@@ -1,0 +1,29 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; --ink: #151513; --paper: #fafaf8; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: Helvetica Neue, Helvetica, Arial, sans-serif; }
+.sheet { width: min(100%, 1880px); margin: auto; padding: 24px clamp(18px, 3.5vw, 68px) 20px; min-height: 100svh; display: flex; flex-direction: column; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 14px; font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace; }
+header { border-bottom: 1px solid var(--ink); padding-bottom: 13px; }
+header a { color: inherit; text-underline-offset: 3px; }
+footer { border-top: 1px solid var(--ink); padding-top: 10px; }
+.poster { isolation: isolate; position: relative; flex: 1; min-height: max(450px, 48vw); }
+h1 { margin: 0; font-size: inherit; }
+h1 span { position: absolute; line-height: .8; white-space: nowrap; }
+.sound { top: 7%; left: -.014em; font-size: clamp(100px, 18.3vw, 345px); font-weight: 700; letter-spacing: -.09em; }
+.in { top: 49%; left: 14%; font: italic clamp(33px, 4.2vw, 80px)/.9 Georgia, serif; font-weight: 400; letter-spacing: -.07em; }
+.motion { bottom: 7%; right: .03em; font: italic clamp(105px, 17.8vw, 340px)/.83 Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.095em; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+button { background: transparent; color: inherit; border: 1px solid var(--ink); border-radius: 999px; padding: 9px 16px; font: inherit; cursor: pointer; }
+button:hover, button[aria-pressed="true"] { color: var(--paper); background: var(--ink); }
+button:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.hint span { margin-right: 6px; }
+@media (min-width: 1880px) { .poster { min-height: 900px; } }
+@media (max-width: 620px) {
+  .sheet { padding-block: 18px 14px; }
+  .poster { min-height: 480px; }
+  .sound { font-size: 30vw; top: 10%; }
+  .motion { font-size: 29vw; bottom: 10%; }
+  .in { left: 4%; top: 47%; font-size: 9vw; }
+  header, footer { font-size: 11px; }
+}
+
