@@ -68,6 +68,7 @@ function attachWaveform(motionEnabled) {
   const video = figure.querySelector('video');
   const project = figure.closest('details');
   const wave = project.querySelector('.audio-wave');
+  const status = figure.querySelector('.player-state');
   let values, frame = 0, lastColumn = -1, peak = 1;
   let lastDraw = 0;
   let columns = 0;
@@ -115,8 +116,9 @@ function attachWaveform(motionEnabled) {
   new ResizeObserver(fit).observe(wave);
   project.addEventListener('toggle', async () => {
     if (!project.open || values) return;
+    video.preload = 'auto';
     try {
-      const response = await fetch('./media/avito-wave.json');
+      const response = await fetch('./media/avito-wave.json?v=2');
       if (!response.ok) throw new Error('Waveform unavailable');
       values = await response.json();
       peak = Math.max(1, ...values);
@@ -131,6 +133,11 @@ function attachWaveform(motionEnabled) {
   video.addEventListener('play', () => {
     if (!frame && motionEnabled()) frame = requestAnimationFrame(animate);
   });
+  video.addEventListener('waiting', () => { if (!video.paused) status.textContent = 'Buffering video'; });
+  for (const event of ['playing', 'pause', 'ended']) {
+    video.addEventListener(event, () => { status.textContent = ''; });
+  }
+  video.addEventListener('error', () => { status.textContent = 'Playback unavailable'; });
   video.addEventListener('seeked', draw);
   video.addEventListener('pause', draw);
 }

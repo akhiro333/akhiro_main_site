@@ -1,4 +1,4 @@
-import { attachCases } from './cases.js?v=2';
+import { attachCases } from './cases.js?v=3';
 
 const root = document.documentElement;
 const toggle = document.querySelector('.motion-toggle');

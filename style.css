@@ -172,6 +172,8 @@ details[open] .disclosure::before, summary:hover .disclosure::before, summary:ho
 .case-media figcaption { margin-block: 7px; font: 11px/1.4 var(--mono); }
 .wave-panel { margin-top: 28px; }
 .wave-info { margin-bottom: 8px; font: 10px/1.4 var(--mono); }
+.player-links { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.player-links a { padding: 7px 0; text-decoration: underline; text-underline-offset: 3px; }
 .wave-info, .shots { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .shots [role="group"] { display: flex; flex-wrap: wrap; }
 .audio-wave {
