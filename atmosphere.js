@@ -1,7 +1,6 @@
 export function atmosphere(enabled) {
   const canvas = document.querySelector('.trail');
   const ctx = canvas.getContext('2d');
-  const splice = document.querySelector('.splice');
   const textZones = [...document.querySelectorAll('h1, h2, h3, .intro p, .about p, .case-description')];
   const letters = [...document.querySelectorAll('[data-morph]')].flatMap(word => {
     word.classList.add('word');
@@ -18,7 +17,7 @@ export function atmosphere(enabled) {
 
   const gridX = 9, gridY = 10, lifetime = 1650;
   const cells = new Map();
-  let pointer, tail, bounds, spliceBox, occupied = [];
+  let pointer, tail, bounds, occupied = [];
   let frame = 0, last = 0, measure = true;
   let ink = '#000';
   const stamps = document.createElement('canvas');
@@ -50,7 +49,6 @@ export function atmosphere(enabled) {
   function refresh() {
     for (const letter of letters) letter.box = letter.node.getBoundingClientRect();
     occupied = textZones.map(node => node.getBoundingClientRect()).filter(box => box.height && box.bottom >= 0 && box.top <= innerHeight);
-    spliceBox = splice.getBoundingClientRect();
     measure = false;
   }
 
@@ -108,11 +106,17 @@ export function atmosphere(enabled) {
 
   function stamp(x, y, now, vx, vy) {
     const col = Math.round(x / gridX), row = Math.round(y / gridY);
-    const width = 36 + Math.min(17, Math.hypot(vx, vy) * .012);
+    const speed = Math.hypot(vx,vy);
+    const width = 32 + Math.min(13,speed * .009);
+    const length = width * (1 + Math.min(.64,speed / 2100));
+    const ax = speed ? vx / speed : 1, ay = speed ? vy / speed : 0;
     for (let j = -5; j <= 5; j++) {
       for (let i = -6; i <= 6; i++) {
         const gx = (col + i) * gridX, gy = (row + j) * gridY;
-        const force = 1 - Math.hypot((gx - x) * .93, (gy - y) * 1.05) / width;
+        const dx = gx - x, dy = gy - y;
+        const along = (dx * ax + dy * ay) / length;
+        const across = (dy * ax - dx * ay) / width;
+        const force = 1 - Math.hypot(along,across);
         if (force < .12) continue;
         const key = (row + j) * 4096 + col + i;
         const old = cells.get(key);
@@ -125,9 +129,6 @@ export function atmosphere(enabled) {
 
   function shade(x, y) {
     let opacity = 1;
-    if (spliceBox && y > spliceBox.top - 13 && y < spliceBox.bottom + 13) {
-      opacity = 1 - .8 * Math.min(1, (y - spliceBox.top + 13) / 35, (spliceBox.bottom + 13 - y) / 35);
-    }
     for (const box of occupied) {
       const fade = Math.max(0, x - box.right, box.left - x, y - box.bottom, box.top - y);
       if (fade < 24) opacity = Math.min(opacity, .16 + fade / 29);
@@ -198,42 +199,57 @@ export function atmosphere(enabled) {
   }
 
   const pixel = document.querySelector('[data-pixel]');
-  function drawPixel() {
-    const overlay = pixel.querySelector('canvas');
-    const style = getComputedStyle(pixel);
-    const fontSize = parseFloat(style.fontSize);
-    const rect = pixel.getBoundingClientRect();
-    if (!rect.width) return;
-    // Threshold coverage before the cut swaps the outline for solid squares.
-    const cols = 26;
-    const size = fontSize / cols;
-    const pad = 3;
-    overlay.width = Math.ceil(rect.width / size) + pad * 2;
-    overlay.height = Math.ceil(cols * 1.09);
-    const buffer = overlay.getContext('2d', { willReadFrequently: true });
-    if (!buffer) return;
-    buffer.font = 'italic ' + cols + 'px Instrument, serif';
-    buffer.letterSpacing = (parseFloat(style.letterSpacing) || 0) / size + 'px';
-    buffer.fillStyle = '#000';
-    const baseline = Math.round(cols * .88);
-    buffer.fillText(pixel.firstChild.textContent, pad, baseline);
-    const { data } = buffer.getImageData(0, 0, overlay.width, overlay.height);
-    buffer.clearRect(0, 0, overlay.width, overlay.height);
-    buffer.fillStyle = ink;
-    for (let y = 0; y < overlay.height; y++) {
-      for (let x = 0; x < overlay.width; x++) {
-        if (data[(y * overlay.width + x) * 4 + 3] >= 98) buffer.fillRect(x, y, 1, 1);
-      }
-    }
-    overlay.style.width = overlay.width * size + 'px';
-    overlay.style.height = overlay.height * size + 'px';
-    overlay.style.left = -pad * size + 'px';
-    overlay.style.top = pixel.querySelector('i').offsetTop - baseline * size + 'px';
+  const overlay = pixel.querySelector('canvas');
+  const pen = pixel.querySelector('.pen-ink');
+  let pixelTimer, rasterReady = false, pixelVisible = false;
 
+  function drawPixel() {
+    const style = getComputedStyle(pen);
+    const fontSize = parseFloat(style.fontSize);
+    const width = pen.offsetWidth;
+    if (!width || !rasterReady) return;
+    const units = 34;
+    const size = fontSize / units, pad = 4, baseline = units + 2;
+    overlay.width = Math.ceil(width / size) + pad * 2;
+    overlay.height = units + 15;
+    const buffer = overlay.getContext('2d', { willReadFrequently: true });
+    buffer.font = `italic 400 ${units}px Instrument, serif`;
+    buffer.letterSpacing = (parseFloat(style.letterSpacing) || 0) / size + 'px';
+    buffer.fillStyle = ink;
+    buffer.fillText(pen.textContent,pad,baseline);
+    const { data } = buffer.getImageData(0,0,overlay.width,overlay.height);
+    buffer.clearRect(0,0,overlay.width,overlay.height);
+    for (let y=0; y<overlay.height; y++) for (let x=0; x<overlay.width; x++) {
+      if (data[(y*overlay.width+x)*4+3]>=94) buffer.fillRect(x,y,1,1);
+    }
+    overlay.style.width = overlay.width*size+'px';
+    overlay.style.height = overlay.height*size+'px';
+    overlay.style.left = -pad*size+'px';
+    overlay.style.top = pixel.querySelector('i').offsetTop-baseline*size+'px';
   }
 
+  function resetRaster() {
+    clearTimeout(pixelTimer);
+    pixel.removeAttribute('data-raster');
+    if (!rasterReady || !pixelVisible || !enabled() || document.hidden) return;
+    pixelTimer = setTimeout(() => {
+      pixel.setAttribute('data-raster','');
+      pixelTimer = setTimeout(resetRaster,190);
+    },3000+Math.random()*4800);
+  }
+
+  const pixelObserver = new IntersectionObserver(([entry]) => {
+    pixelVisible = entry.isIntersecting;
+    resetRaster();
+  }, {threshold:.55});
+  pixelObserver.observe(pixel);
+
   resize();
-  document.fonts.ready.then(resize);
+  document.fonts.load('italic 400 34px Instrument').then(loaded => {
+    rasterReady = loaded.length > 0;
+    resize();
+    resetRaster();
+  });
   window.addEventListener('resize', resize);
   window.addEventListener('scroll', reset, { passive: true });
   document.addEventListener('pointermove', track, { passive: true });
@@ -243,5 +259,8 @@ export function atmosphere(enabled) {
   document.addEventListener('toggle', () => { measure = true; }, true);
   document.addEventListener('themechange', modeChanged);
   document.addEventListener('motionchange', modeChanged);
+  document.addEventListener('motionchange', resetRaster);
+  document.addEventListener('visibilitychange', resetRaster);
+
   modeChanged();
 }

@@ -1,6 +1,9 @@
-import { attachCases } from './cases.js?v=5.1';
-import { atmosphere } from './atmosphere.js?v=5.1';
-import { score } from './score.js?v=5.1';
+import { attachCases } from './cases.js?v=7';
+import { atmosphere } from './atmosphere.js?v=7';
+import { score } from './score.js?v=7';
+import { compose } from './composition.js?v=7';
+import { navigate } from './navigation.js?v=7';
+import { contactFlower } from './flower.js?v=7';
 
 const root = document.documentElement;
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -67,18 +70,20 @@ function setMotion(on) {
   motionOn = on;
   root.dataset.motion = on ? 'on' : 'off';
   motion.setAttribute('aria-pressed', String(!on));
+  motion.disabled = systemMotion.matches;
+  motion.title = systemMotion.matches ? 'Motion reduced by system preference' : 'Toggle motion';
   if (!on) root.classList.remove('opening');
   updateScroll();
   document.dispatchEvent(new Event('motionchange'));
 }
 
 const initialMotion = stored('session', 'folio-motion');
-setMotion(initialMotion === null ? !systemMotion.matches : initialMotion === 'on');
+setMotion(!systemMotion.matches && initialMotion !== 'off');
 motion.addEventListener('click', () => {
-  setMotion(!motionOn);
+  setMotion(!motionOn && !systemMotion.matches);
   stored('session', 'folio-motion', motionOn ? 'on' : 'off');
 });
-systemMotion.addEventListener('change', () => setMotion(!systemMotion.matches));
+systemMotion.addEventListener('change', () => setMotion(!systemMotion.matches && stored('session', 'folio-motion') !== 'off'));
 document.querySelector('.settings').hidden = false;
 
 function updateScroll() {
@@ -102,41 +107,13 @@ window.addEventListener('scroll', () => {
 window.addEventListener('resize', updateScroll);
 new ResizeObserver(updateScroll).observe(document.querySelector('main'));
 
-const observer = new IntersectionObserver(entries => {
-  for (const item of entries) {
-    if (!item.isIntersecting) continue;
-    if (motionOn) item.target.classList.add('in-view');
-    observer.unobserve(item.target);
-  }
-}, { rootMargin: '0px 0px -8% 0px' });
-for (const section of document.querySelectorAll('.chapters .work-intro, .about-grid, .sound-cut, .contact-print, .work-list summary')) observer.observe(section);
-
-function jump(id, smooth) {
-  const target = document.getElementById(id);
-  if (!target) return;
-  if (target instanceof HTMLDetailsElement) target.open = true;
-  target.scrollIntoView({ behavior: smooth && motionOn ? 'smooth' : 'instant' });
-}
-
-document.addEventListener('click', event => {
-  if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const link = event.target.closest('a[href^="#"]');
-  if (link && !link.classList.contains('skip')) {
-    event.preventDefault();
-    if (location.hash !== link.hash) history.pushState(null, '', link.hash);
-    jump(link.hash.slice(1), true);
-    playCue(true);
-  } else if (event.target.closest('summary, button:not(.sound-toggle)')) {
-    playCue();
-  }
-});
-window.addEventListener('hashchange', () => jump(location.hash.slice(1) || 'index', false));
-
-attachCases(() => motionOn);
 atmosphere(() => motionOn);
-if (location.hash) requestAnimationFrame(() => jump(location.hash.slice(1), false));
-
 score(() => motionOn);
+compose(() => motionOn);
+contactFlower(() => motionOn);
+const setCase = attachCases(() => motionOn);
+navigate(() => motionOn, setCase, playCue);
+
 if (root.classList.contains('opening')) {
   stored('session', 'folio-entered', 'yes');
   function reveal() {

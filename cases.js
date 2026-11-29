@@ -1,3 +1,9 @@
+function posterFor(source,video) {
+  const path = video.clientWidth * (devicePixelRatio || 1) > 760
+    ? source.dataset.posterLarge : source.dataset.poster;
+  return new URL(path,document.baseURI).href;
+}
+
 export function attachCases(motionEnabled) {
   for (const selector of document.querySelectorAll('.case-language')) {
     const copy = document.getElementById(selector.querySelector('button').getAttribute('aria-controls'));
@@ -13,31 +19,9 @@ export function attachCases(motionEnabled) {
     });
   }
 
-  for (const project of document.querySelectorAll('details')) {
+  const cases = new Map();
+  for (const project of document.querySelectorAll('.work-item')) {
     const video = project.querySelector('video');
-    const prepare = () => {
-      if (!video?.dataset.src) return;
-      video.poster = video.dataset.poster;
-      video.preload = 'auto';
-      video.src = video.dataset.src;
-      delete video.dataset.src;
-    };
-    const opened = () => {
-      if (!project.open) {
-        video?.pause();
-        return;
-      }
-      prepare();
-      if (!motionEnabled()) return;
-      if (video?.loop) video.play().catch(() => {});
-      project.querySelector('.project').animate(
-        [{ opacity: .3, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
-        { duration: 290, easing: 'ease-out' }
-      );
-    };
-    project.addEventListener('toggle', opened);
-    if (project.open) opened();
-
     const state = project.querySelector('.player-state');
     if (state) {
       const waiting = () => { if (!video.paused) state.textContent = 'Buffering'; };
@@ -47,22 +31,52 @@ export function attachCases(motionEnabled) {
       video.addEventListener('error', () => { state.textContent = 'Use the MP4 link to open the clip'; });
     }
     const choices = [...project.querySelectorAll('[data-clip]')];
-    for (const button of choices) button.addEventListener('click', () => {
-      if (button.getAttribute('aria-pressed') !== 'true') {
-        for (const item of choices) item.setAttribute('aria-pressed', String(item === button));
-        const clip = button.dataset.clip;
-        video.poster = './media/v4/' + clip + '.webp';
-        video.src = './media/v4/' + clip + '.mp4?preview=2';
-        video.setAttribute('aria-label', project.querySelector('h3').textContent + ', clip ' + button.textContent);
+    function select(button, play) {
+      const clip = button.dataset.clip;
+      for (const item of choices) item.setAttribute('aria-pressed', String(item === button));
+      const src = new URL('./media/v5/' + clip + '.mp4',document.baseURI).href;
+      const poster = posterFor(button,video);
+      if (video.poster !== poster) video.poster = poster;
+      if (video.src !== src) video.src = src;
+      video.setAttribute('aria-label', project.querySelector('h3').textContent + ', clip ' + button.textContent);
+      if (play) {
+        const number = button.closest('figure').querySelector('.shot-number');
+        if (number && motionEnabled()) {
+          for (const animation of number.getAnimations()) animation.cancel();
+          number.textContent = button.textContent;
+          number.animate([{opacity:.64,transform:'translateY(4px)'},{opacity:0,transform:'translateY(0)'}],{
+            duration:540,easing:'ease-out'
+          });
+        }
+        video.play().catch(() => {});
       }
-      video.play().catch(() => {});
+    }
+    for (const button of choices) button.addEventListener('click', () => select(button,true));
+    cases.set(project,open => {
+      if (!open) { video?.pause(); return; }
+      for (const image of project.querySelectorAll('img[data-src]')) {
+        image.srcset = image.dataset.srcset;
+        image.src = image.dataset.src;
+        delete image.dataset.src;
+        delete image.dataset.srcset;
+      }
+      if (video?.dataset.src) {
+        video.poster = posterFor(video,video);
+        video.src = video.dataset.compact && (video.clientWidth < 530 || navigator.connection?.saveData)
+          ? video.dataset.compact : video.dataset.src;
+        delete video.dataset.src;
+      }
     });
   }
 
   document.addEventListener('motionchange', () => {
     if (!motionEnabled()) for (const video of document.querySelectorAll('video[loop]')) video.pause();
   });
-  attachWaveform(motionEnabled);
+  const waveform = attachWaveform(motionEnabled);
+  return (item, open) => {
+    cases.get(item)(open);
+    if (item.id === 'avito' && open) waveform();
+  };
 }
 
 function attachWaveform(motionEnabled) {
@@ -106,7 +120,7 @@ function attachWaveform(motionEnabled) {
   }
 
   async function load() {
-    if (!project.open || values || loading) return;
+    if (values || loading) return;
     loading = true;
     try {
       const response = await fetch('./media/v4/avito-wave.json');
@@ -133,9 +147,8 @@ function attachWaveform(motionEnabled) {
     if (!video.paused && motionEnabled() && !frame) frame = requestAnimationFrame(tick);
   };
   new ResizeObserver(fit).observe(wave);
-  project.addEventListener('toggle', load);
-  if (project.open) load();
   document.addEventListener('motionchange', start);
   video.addEventListener('play', start);
   for (const event of ['seeked', 'pause']) video.addEventListener(event, draw);
+  return load;
 }

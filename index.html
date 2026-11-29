@@ -13,7 +13,7 @@
       page.dataset.theme = localStorage.getItem('folio-theme') || 'light';
       const motion = sessionStorage.getItem('folio-motion');
       if (!location.hash && !sessionStorage.getItem('folio-entered') &&
-          (motion === 'on' || (!motion && !matchMedia('(prefers-reduced-motion: reduce)').matches))) {
+          motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         page.classList.add('opening');
         setTimeout(() => page.classList.remove('opening'), 3400);
       }
@@ -21,8 +21,9 @@
   </script>
   <style>.entry{display:none}html.opening .entry{display:grid;position:fixed;inset:0;z-index:5;background:#fdfdfd}html.opening[data-theme=dark] .entry{background:#080808}</style>
   <link rel="preload" href="./fonts/recursive/Recursive-Sans.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./style.css?v=5.1">
-  <script type="module" src="./study.js?v=5.1"></script>
+  <link rel="stylesheet" href="./style.css?v=7">
+  <link rel="stylesheet" href="./composition.css?v=7">
+  <script type="module" src="./study.js?v=7"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -47,13 +48,14 @@
     <div class="reading-line" aria-hidden="true"></div>
   </header>
   <main id="main" class="sheet">
+    <div class="opening-pages">
     <section id="index" aria-labelledby="title">
       <div class="hero">
         <div class="folio-line"><span>Independent producer &amp; designer</span><span>Selected works</span></div>
         <h1 id="title" class="headline" aria-label="I hear it before I see it.">
           <span class="line line-sound"><span data-morph>I hear it</span></span>
           <span class="line line-before"><i aria-hidden="true"></i>be<span class="spot-ink">f</span>ore</span>
-          <span class="line line-visual"><span data-morph>I</span> <em data-pixel><span class="pen-ink">see it.</span><i aria-hidden="true"></i><span class="pixel-slice" aria-hidden="true"><canvas></canvas></span></em></span>
+          <span class="line line-visual"><span data-morph>I</span> <em data-pixel><span class="pen-ink">see it.</span><i aria-hidden="true"></i><canvas aria-hidden="true"></canvas></em></span>
         </h1>
         <figure class="scope" aria-hidden="true"><canvas></canvas><figcaption>L × R</figcaption></figure>
         <span class="side-note" aria-hidden="true">sound / moving image</span>
@@ -80,15 +82,17 @@
         </div><a class="action" href="#about">Inside the session <span aria-hidden="true">↓</span></a></div>
     </section>
 
-    <div class="splice" aria-hidden="true"><canvas></canvas><span class="edge-note">L / R</span></div>
-
     <section id="about" class="about chapters" aria-labelledby="about-title">
       <div class="work-intro about-intro">
+        <figure class="about-photo">
+          <div class="portrait-space" aria-hidden="true"></div>
+          <figcaption>Portrait to come</figcaption>
+        </figure>
         <h2 id="about-title" aria-label="Inside the session."><span data-morph>Inside</span><br><em>the session.</em></h2>
         <div class="local-copy about-copy">
           <div id="bio-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>Sound is at the center of my work. I make beats, produce with artists and write music for ads and moving images. Each brief has its own rhythm.</p><p>On the visual side I work with covers, motion, editing and effects. Code and AI are also part of my studio. I use them to build tools and try ideas that would be difficult to sketch by hand.</p></div>
-            <div lang="ru" hidden><p>В центре моей работы звук. Я делаю биты, продюсирую артистов и пишу музыку для рекламы и видео. У каждого проекта свой ритм.</p><p>В визуальных проектах я делаю обложки, моушн, монтаж и эффекты. Код и ИИ помогают мне собирать свои инструменты и пробовать идеи, которые сложно набросать вручную.</p></div>
+            <div lang="en"><p>I’m [name], 20, from Moscow. I produce music, work with artists, and make sound and visuals for moving images.</p></div>
+            <div lang="ru" hidden><p>Я [name], мне 20, я из Москвы. Продюсирую музыку, работаю с артистами и делаю звук и графику для видео.</p></div>
           </div>
           <div class="case-language" role="group" aria-label="Description language" hidden>
             <button type="button" data-language="en" aria-pressed="true" aria-controls="bio-copy">EN</button>
@@ -96,25 +100,17 @@
           </div>
         </div>
       </div>
-      <div class="about-grid">
-        <span class="about-ornament" aria-hidden="true">∿<i>+</i></span>
-        <div class="local-copy ">
-          <div id="slub-intro-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>Slub grew out of that process. It’s an audio plugin for samples and loops, and the part I’m most curious about is often what happens when a quick experiment takes a different turn.</p></div>
-            <div lang="ru" hidden><p>Так появился Slub, плагин для сэмплов и лупов. Самое интересное для меня начинается, когда быстрый эксперимент вдруг уходит в другую сторону.</p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="slub-intro-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="slub-intro-copy">RU</button>
-          </div>
-        </div>
-        <div class="about-links"><a class="action" href="#music">Hear the work ↓</a><a class="action" href="#slub">Open the Slub case ↘</a></div>
-      </div>
     </section>
-    <aside class="sound-cut" aria-label="Studio work">
-      <a href="#slub"><span class="cut-type">Loop</span><span>Slub <b>↗</b></span></a>
-      <span class="cut-spool" aria-hidden="true">◎</span>
-      <a href="#avito"><em>Cut.</em><span>Music for Avito <b>↗</b></span></a>
+    </div>
+    <aside class="edit-pair" aria-label="Studio work">
+      <a class="edit-link loop-link" href="#slub">
+        <span class="edit-label" aria-hidden="true"><span class="loop-roll"><span>Loop</span><span>Loop</span></span></span>
+        <span class="edit-caption"><span class="visually-hidden">Loop / </span>Slub ↗</span>
+      </a>
+      <a class="edit-link cut-link" href="#avito">
+        <span class="edit-label" aria-hidden="true"><span class="cut-base">Cut</span><span class="cut-italic">Cut</span></span>
+        <span class="edit-caption"><span class="visually-hidden">Cut / </span>Music for Avito ↗</span>
+      </a>
     </aside>
     <section id="music" class="work chapters" aria-labelledby="music-title">
       <div class="work-intro"><h2 id="music-title" aria-label="Music & sound."><span data-morph>Music</span> <em>& sound.</em></h2><div class="local-copy chapter-copy">
@@ -127,9 +123,17 @@
             <button type="button" data-language="ru" aria-pressed="false" aria-controls="music-intro-copy">RU</button>
           </div>
         </div></div>
+      <figure class="music-score">
+        <canvas aria-label="Five-line graphic score" role="img"></canvas>
+        <figcaption><a class="action" href="#avito">Avito / Full mix ↗</a></figcaption>
+      </figure>
       <div class="work-list">
-        <details id="avito" name="projects">
-          <summary><span class="discipline">Music for advertising</span><h3>Avito / Special Equipment</h3><span class="disclosure" aria-hidden="true"></span></summary>
+        <article id="avito" class="work-item">
+          <a class="case-trigger" href="#avito" aria-controls="avito-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/avito-176.webp" srcset="./media/v5/avito-176.webp 176w, ./media/v5/avito-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Music for advertising</span><h3>Avito / Special Equipment</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="avito-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -138,11 +142,16 @@
               </div>
               <div id="avito-description" class="case-description" aria-live="polite"><p lang="en">I wrote the music for a twenty-second spot built around machinery, animated product cards and the closing line.</p><p lang="ru" hidden>Я написал музыку для двадцатисекундного ролика с крупными планами техники, анимированными карточками и финальной репликой.</p></div>
             </div>
-            <figure class="case-media avito-media"><video playsinline controls preload="none" data-poster="./media/v4/avito.webp" data-src="./media/v4/avito.mp4" aria-label="Avito with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/avito.mp4" download>Save MP4 ↓</a></figcaption><div class="wave-panel"><div class="wave-info"><span>Music for the spot</span><span>Full mix</span></div><pre class="audio-wave" aria-hidden="true"></pre></div></figure>
+            <figure class="case-media avito-media"><video playsinline controls preload="none" data-poster="./media/v5/avito-720.webp" data-poster-large="./media/v5/avito-1440.webp" data-compact="./media/v5/avito-960.mp4" data-src="./media/v5/avito.mp4" aria-label="Avito with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/avito.mp4" download>Save MP4 ↓</a></figcaption><div class="wave-panel"><div class="wave-info"><span>Music for the spot</span><span>Full mix</span></div><pre class="audio-wave" aria-hidden="true"></pre></div></figure>
           </div>
-        </details>
-        <details id="uralsib" name="projects">
-          <summary><span class="discipline">Music for advertising</span><h3>Uralsib / Father Frost</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="uralsib" class="work-item">
+          <a class="case-trigger" href="#uralsib" aria-controls="uralsib-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/uralsib-176.webp" srcset="./media/v5/uralsib-176.webp 176w, ./media/v5/uralsib-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Music for advertising</span><h3>Uralsib / Father Frost</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="uralsib-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -151,11 +160,16 @@
               </div>
               <div id="uralsib-description" class="case-description" aria-live="polite"><p lang="en">Music for a holiday spot that moves between an on-stage performance and a story told through short cuts.</p><p lang="ru" hidden>Музыка для новогоднего ролика, где выступление на сцене чередуется с короткими сценами истории.</p></div>
             </div>
-            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v4/uralsib.webp" data-src="./media/v4/uralsib.mp4" aria-label="Uralsib with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/uralsib.mp4" download>Save MP4 ↓</a></figcaption></figure>
+            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v5/uralsib-720.webp" data-poster-large="./media/v5/uralsib-1280.webp" data-compact="./media/v5/uralsib-960.mp4" data-src="./media/v5/uralsib.mp4" aria-label="Uralsib with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/uralsib.mp4" download>Save MP4 ↓</a></figcaption></figure>
           </div>
-        </details>
-        <details id="qquali" name="projects">
-          <summary><span class="discipline">Music</span><h3>qquali / Metall</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="qquali" class="work-item">
+          <a class="case-trigger" href="#qquali" aria-controls="qquali-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/qquali-176.webp" srcset="./media/v5/qquali-176.webp 176w, ./media/v5/qquali-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="132"></span>
+            <span class="discipline">Music</span><h3>qquali / Metall</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="qquali-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -164,11 +178,16 @@
               </div>
               <div id="qquali-description" class="case-description" aria-live="polite"><p lang="en">A short music snippet with a character moving through a dimly lit world.</p><p lang="ru" hidden>Музыкальный сниппет с персонажем в полутёмном пространстве.</p></div>
             </div>
-            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v4/qquali.webp" data-src="./media/v4/qquali.mp4" aria-label="Metall music snippet"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/qquali.mp4" download>Save MP4 ↓</a></figcaption></figure>
+            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v5/qquali-720.webp" data-poster-large="./media/v5/qquali-1280.webp" data-compact="./media/v5/qquali-960.mp4" data-src="./media/v5/qquali.mp4" aria-label="Metall music snippet"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/qquali.mp4" download>Save MP4 ↓</a></figcaption></figure>
           </div>
-        </details>
-        <details id="insight" name="projects">
-          <summary><span class="discipline">Sound / Motion</span><h3>Insight Music</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="insight" class="work-item">
+          <a class="case-trigger" href="#insight" aria-controls="insight-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/insight-176.webp" srcset="./media/v5/insight-176.webp 176w, ./media/v5/insight-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Sound / Motion</span><h3>Insight Music</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="insight-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -177,11 +196,16 @@
               </div>
               <div id="insight-description" class="case-description" aria-live="polite"><p lang="en">Sound and a five-second motion piece. The wordmark folds, stretches and returns to its final shape.</p><p lang="ru" hidden>Звук и пятисекундная анимация. Название складывается, растягивается и возвращается к финальной форме.</p></div>
             </div>
-            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v4/insight.webp" data-src="./media/v4/insight.mp4" aria-label="Insight Music ident"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/insight.mp4" download>Save MP4 ↓</a></figcaption></figure>
+            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v5/insight-720.webp" data-poster-large="./media/v5/insight-1280.webp" data-src="./media/v5/insight.mp4" aria-label="Insight Music ident"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/insight.mp4" download>Save MP4 ↓</a></figcaption></figure>
           </div>
-        </details>
-        <details id="slub" name="projects">
-          <summary><span class="discipline">Audio software</span><h3>Slub</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="slub" class="work-item">
+          <a class="case-trigger" href="#slub" aria-controls="slub-panel">
+            <span class="case-preview" aria-hidden="true"><span class="loop-word">L<span class="loop-sign">∞</span>p</span></span>
+            <span class="discipline">Audio software</span><h3>Slub</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="slub-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -190,9 +214,14 @@
               </div>
               <div id="slub-description" class="case-description" aria-live="polite"><p lang="en">A plugin I’m developing for playing with samples and loops. The part I want to show is the session itself: loading a sound, trying different slices and following the results.</p><p lang="ru" hidden>Плагин для сэмплов и лупов, который я разрабатываю. Хочу показать саму сессию: загрузку звука, эксперименты со слайсами и неожиданные результаты.</p></div>
             </div>
-            <div class="case-media pending-clip"><div>Session recording to come</div></div>
+            <figure class="case-media slub-media">
+              <div class="slub-plate"><span class="loop-word">L<span class="loop-sign">∞</span>p</span></div>
+              <div class="slice-strip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <figcaption>Load a sample · move the slice points · rearrange the loop<br>Session recording to come</figcaption>
+            </figure>
           </div>
-        </details>
+          </div></div>
+        </article>
       </div>
     </section>
     <section id="work" class="work chapters" aria-labelledby="work-title">
@@ -207,8 +236,12 @@
           </div>
         </div></div>
       <div class="work-list">
-        <details id="colour-of-mind" name="projects">
-          <summary><span class="discipline">Motion graphics</span><h3>Colour of Mind</h3><span class="disclosure" aria-hidden="true"></span></summary>
+        <article id="colour-of-mind" class="work-item">
+          <a class="case-trigger" href="#colour-of-mind" aria-controls="colour-of-mind-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/colour-1-176.webp" srcset="./media/v5/colour-1-176.webp 176w, ./media/v5/colour-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Motion graphics</span><h3>Colour of Mind</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="colour-of-mind-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -217,11 +250,16 @@
               </div>
               <div id="colour-of-mind-description" class="case-description" aria-live="polite"><p lang="en">Tracking marks, grids and fragments of light move across five live-action shots.</p><p lang="ru" hidden>Метки трекинга, сетки и вспышки света проходят через пять кадров.</p></div>
             </div>
-            <figure class="case-media shot-gallery"><video playsinline controls preload="none" data-poster="./media/v4/colour-1.webp" data-src="./media/v4/colour-1.mp4?preview=2" aria-label="Shot / 1" muted loop></video><figcaption><span>Shot</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="colour-1">01</button><button type="button" aria-pressed="false" data-clip="colour-2">02</button><button type="button" aria-pressed="false" data-clip="colour-3">03</button><button type="button" aria-pressed="false" data-clip="colour-4">04</button><button type="button" aria-pressed="false" data-clip="colour-5">05</button></div></figcaption></figure>
+            <figure class="case-media shot-gallery colour-case"><div class="shot-stage"><span class="shot-number" aria-hidden="true"></span><video playsinline controls preload="none" data-poster="./media/v5/colour-1-720.webp" data-poster-large="./media/v5/colour-1-1440.webp" data-src="./media/v5/colour-1.mp4" aria-label="Shot / 1" muted loop></video></div><figcaption><span>Shot</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="colour-1" data-poster="./media/v5/colour-1-720.webp" data-poster-large="./media/v5/colour-1-1440.webp">01</button><button type="button" aria-pressed="false" data-clip="colour-2" data-poster="./media/v5/colour-2-720.webp" data-poster-large="./media/v5/colour-2-1440.webp">02</button><button type="button" aria-pressed="false" data-clip="colour-3" data-poster="./media/v5/colour-3-720.webp" data-poster-large="./media/v5/colour-3-1440.webp">03</button><button type="button" aria-pressed="false" data-clip="colour-4" data-poster="./media/v5/colour-4-720.webp" data-poster-large="./media/v5/colour-4-1440.webp">04</button><button type="button" aria-pressed="false" data-clip="colour-5" data-poster="./media/v5/colour-5-720.webp" data-poster-large="./media/v5/colour-5-1440.webp">05</button></div></figcaption></figure>
           </div>
-        </details>
-        <details id="definity" name="projects">
-          <summary><span class="discipline">Product motion</span><h3>Definity</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="definity" class="work-item">
+          <a class="case-trigger" href="#definity" aria-controls="definity-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/definity-176.webp" srcset="./media/v5/definity-176.webp 176w, ./media/v5/definity-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Product motion</span><h3>Definity</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="definity-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -230,11 +268,16 @@
               </div>
               <div id="definity-description" class="case-description" aria-live="polite"><p lang="en">A product insert with a rotating phone, green terrain and animated interface details.</p><p lang="ru" hidden>Продуктовая вставка с вращающимся телефоном, зелёным ландшафтом и движением интерфейса.</p></div>
             </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/definity.webp" data-src="./media/v4/definity.mp4" aria-label="Definity full spot with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/definity.mp4" download>Save MP4 ↓</a></figcaption></figure>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/definity-720.webp" data-poster-large="./media/v5/definity-1440.webp" data-compact="./media/v5/definity-960.mp4" data-src="./media/v5/definity.mp4" aria-label="Definity full spot with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/definity.mp4" download>Save MP4 ↓</a></figcaption></figure>
           </div>
-        </details>
-        <details id="attention" name="projects">
-          <summary><span class="discipline">Title sequence</span><h3>The Price of Attention</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="attention" class="work-item">
+          <a class="case-trigger" href="#attention" aria-controls="attention-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/attention-176.webp" srcset="./media/v5/attention-176.webp 176w, ./media/v5/attention-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Title sequence</span><h3>The Price of Attention</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="attention-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -243,11 +286,16 @@
               </div>
               <div id="attention-description" class="case-description" aria-live="polite"><p lang="en">A small figure under a beam of color, with rings of light gathering around it before the title appears.</p><p lang="ru" hidden>Маленькая фигура под цветным лучом. Световые кольца собираются вокруг неё перед появлением титра.</p></div>
             </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/attention.webp" data-src="./media/v4/attention.mp4" aria-label="The Price of Attention opener"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v4/attention.mp4" download>Save MP4 ↓</a></figcaption></figure>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/attention-720.webp" data-poster-large="./media/v5/attention-1280.webp" data-compact="./media/v5/attention-960.mp4" data-src="./media/v5/attention.mp4" aria-label="The Price of Attention opener"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/attention.mp4" download>Save MP4 ↓</a></figcaption></figure>
           </div>
-        </details>
-        <details id="dinamo" name="projects">
-          <summary><span class="discipline">Motion graphics</span><h3>Dinamo</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="dinamo" class="work-item">
+          <a class="case-trigger" href="#dinamo" aria-controls="dinamo-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/dinamo-1-176.webp" srcset="./media/v5/dinamo-1-176.webp 176w, ./media/v5/dinamo-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Motion graphics</span><h3>Dinamo</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="dinamo-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -256,11 +304,16 @@
               </div>
               <div id="dinamo-description" class="case-description" aria-live="polite"><p lang="en">Five short graphics that turn a goal, a photograph and the energy of a crowd into motion.</p><p lang="ru" hidden>Пять коротких фрагментов, в которых гол, фотография и энергия трибун превращаются в движение.</p></div>
             </div>
-            <figure class="case-media shot-gallery"><video playsinline controls preload="none" data-poster="./media/v4/dinamo-1.webp" data-src="./media/v4/dinamo-1.mp4" aria-label="Clip / 1" muted loop></video><figcaption><span>Clip</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="dinamo-1">01</button><button type="button" aria-pressed="false" data-clip="dinamo-2">02</button><button type="button" aria-pressed="false" data-clip="dinamo-3">03</button><button type="button" aria-pressed="false" data-clip="dinamo-4">04</button><button type="button" aria-pressed="false" data-clip="dinamo-5">05</button></div></figcaption></figure>
+            <figure class="case-media shot-gallery"><video playsinline controls preload="none" data-poster="./media/v5/dinamo-1-720.webp" data-poster-large="./media/v5/dinamo-1-1280.webp" data-src="./media/v5/dinamo-1.mp4" aria-label="Clip / 1" muted loop></video><figcaption><span>Clip</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="dinamo-1" data-poster="./media/v5/dinamo-1-720.webp" data-poster-large="./media/v5/dinamo-1-1280.webp">01</button><button type="button" aria-pressed="false" data-clip="dinamo-2" data-poster="./media/v5/dinamo-2-720.webp" data-poster-large="./media/v5/dinamo-2-1280.webp">02</button><button type="button" aria-pressed="false" data-clip="dinamo-3" data-poster="./media/v5/dinamo-3-720.webp" data-poster-large="./media/v5/dinamo-3-1280.webp">03</button><button type="button" aria-pressed="false" data-clip="dinamo-4" data-poster="./media/v5/dinamo-4-720.webp" data-poster-large="./media/v5/dinamo-4-1280.webp">04</button><button type="button" aria-pressed="false" data-clip="dinamo-5" data-poster="./media/v5/dinamo-5-720.webp" data-poster-large="./media/v5/dinamo-5-1280.webp">05</button></div></figcaption></figure>
           </div>
-        </details>
-        <details id="uzel" name="projects">
-          <summary><span class="discipline">Interface motion</span><h3>Uzel Invest</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="uzel" class="work-item">
+          <a class="case-trigger" href="#uzel" aria-controls="uzel-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/uzel-176.webp" srcset="./media/v5/uzel-176.webp 176w, ./media/v5/uzel-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="381"></span>
+            <span class="discipline">Interface motion</span><h3>Uzel Invest</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="uzel-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -269,11 +322,16 @@
               </div>
               <div id="uzel-description" class="case-description" aria-live="polite"><p lang="en">Motion for a vertical investment interface. Charts, cards and indicators appear in sequence.</p><p lang="ru" hidden>Анимация вертикального инвестиционного интерфейса. Графики, карточки и показатели появляются по очереди.</p></div>
             </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/uzel.webp" data-src="./media/v4/uzel.mp4" aria-label="Uzel Invest interface motion" muted loop></video></figure>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/uzel-720.webp" data-poster-large="./media/v5/uzel-800.webp" data-src="./media/v5/uzel.mp4" aria-label="Uzel Invest interface motion" muted loop></video></figure>
           </div>
-        </details>
-        <details id="sluzhenie" name="projects">
-          <summary><span class="discipline">Title sequence</span><h3>Sluzhenie</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="sluzhenie" class="work-item">
+          <a class="case-trigger" href="#sluzhenie" aria-controls="sluzhenie-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/sluzhenie-176.webp" srcset="./media/v5/sluzhenie-176.webp 176w, ./media/v5/sluzhenie-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Title sequence</span><h3>Sluzhenie</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="sluzhenie-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -282,11 +340,16 @@
               </div>
               <div id="sluzhenie-description" class="case-description" aria-live="polite"><p lang="en">A documentary title built around the gradual reveal of a handwritten word.</p><p lang="ru" hidden>Титр документального проекта, в котором постепенно проявляется рукописное слово.</p></div>
             </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v4/sluzhenie.webp" data-src="./media/v4/sluzhenie.mp4" aria-label="Sluzhenie title" muted loop></video></figure>
+            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/sluzhenie-720.webp" data-poster-large="./media/v5/sluzhenie-1280.webp" data-src="./media/v5/sluzhenie.mp4" aria-label="Sluzhenie title" muted loop></video></figure>
           </div>
-        </details>
-        <details id="different-cards" name="projects">
-          <summary><span class="discipline">Presentation design</span><h3>Different Cards</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="different-cards" class="work-item">
+          <a class="case-trigger" href="#different-cards" aria-controls="different-cards-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/cards-1-176.webp" srcset="./media/v5/cards-1-176.webp 176w, ./media/v5/cards-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Presentation design</span><h3>Different Cards</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="different-cards-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -295,11 +358,16 @@
               </div>
               <div id="different-cards-description" class="case-description" aria-live="polite"><p lang="en">A presentation for a travel format about a father and daughter. Bright color blocks and portraits carry the story across the slides.</p><p lang="ru" hidden>Презентация тревел-формата об отце и дочери. История держится на ярких цветовых блоках и портретах.</p></div>
             </div>
-            <div class="case-media image-grid"><img src="./media/v4/cards-1.webp" loading="lazy" decoding="async" alt="Title slide"><img src="./media/v4/cards-2.webp" loading="lazy" decoding="async" alt="About the format"><img src="./media/v4/cards-3.webp" loading="lazy" decoding="async" alt="Production summary"></div>
+            <div class="case-media image-grid"><img data-src="./media/v5/cards-1-720.webp" data-srcset="./media/v5/cards-1-720.webp 720w, ./media/v5/cards-1-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Title slide" width="720" height="405"><img data-src="./media/v5/cards-2-720.webp" data-srcset="./media/v5/cards-2-720.webp 720w, ./media/v5/cards-2-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="About the format" width="720" height="405"><img data-src="./media/v5/cards-3-720.webp" data-srcset="./media/v5/cards-3-720.webp 720w, ./media/v5/cards-3-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Production summary" width="720" height="405"></div>
           </div>
-        </details>
-        <details id="cover-music" name="projects">
-          <summary><span class="discipline">Cover art</span><h3>Music covers</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="cover-music" class="work-item">
+          <a class="case-trigger" href="#cover-music" aria-controls="cover-music-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/covers-1-176.webp" srcset="./media/v5/covers-1-176.webp 176w, ./media/v5/covers-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="176"><img src="./media/v5/covers-2-176.webp" srcset="./media/v5/covers-2-176.webp 176w, ./media/v5/covers-2-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="176"><img src="./media/v5/covers-3-176.webp" srcset="./media/v5/covers-3-176.webp 176w, ./media/v5/covers-3-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="176"><b>✳</b><i>+</i><em>×</em></span>
+            <span class="discipline">Cover art</span><h3>Music covers</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="cover-music-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -308,11 +376,16 @@
               </div>
               <div id="cover-music-description" class="case-description" aria-live="polite"><p lang="en">Three covers built with layered imagery, exposed edges and fragments of type.</p><p lang="ru" hidden>Три обложки со слоями изображений, открытыми краями коллажа и фрагментами текста.</p></div>
             </div>
-            <div class="case-media image-grid"><img src="./media/v4/covers-1.webp" loading="lazy" decoding="async" alt="White and black collage"><img src="./media/v4/covers-2.webp" loading="lazy" decoding="async" alt="Field and figure collage"><img src="./media/v4/covers-3.webp" loading="lazy" decoding="async" alt="Red character collage"></div>
+            <div class="case-media image-grid covers-study"><img data-src="./media/v5/covers-1-720.webp" data-srcset="./media/v5/covers-1-720.webp 720w, ./media/v5/covers-1-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="White and black collage" width="720" height="720"><img data-src="./media/v5/covers-2-720.webp" data-srcset="./media/v5/covers-2-720.webp 720w, ./media/v5/covers-2-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Field and figure collage" width="720" height="720"><img data-src="./media/v5/covers-3-720.webp" data-srcset="./media/v5/covers-3-720.webp 720w, ./media/v5/covers-3-900.webp 900w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Red character collage" width="720" height="720"><div class="covers-impression" aria-hidden="true"><span>✳<sup>+</sup>×</span><i>✳</i></div></div>
           </div>
-        </details>
-        <details id="podshar" name="projects">
-          <summary><span class="discipline">Graphics</span><h3>Podshar</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="podshar" class="work-item">
+          <a class="case-trigger" href="#podshar" aria-controls="podshar-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/podshar-1-176.webp" srcset="./media/v5/podshar-1-176.webp 176w, ./media/v5/podshar-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="88"></span>
+            <span class="discipline">Graphics</span><h3>Podshar</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="podshar-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -321,11 +394,16 @@
               </div>
               <div id="podshar-description" class="case-description" aria-live="polite"><p lang="en">Graphics for track reviews, with two poster treatments and a standalone mark.</p><p lang="ru" hidden>Графика для разборов треков: две версии афиши и отдельный знак.</p></div>
             </div>
-            <div class="case-media image-grid"><img src="./media/v4/podshar-1.webp" loading="lazy" decoding="async" alt="Track review poster"><img src="./media/v4/podshar-2.webp" loading="lazy" decoding="async" alt="Alternate track review poster"><img src="./media/v4/podshar-3.webp" loading="lazy" decoding="async" alt="Standalone black and white mark"></div>
+            <div class="case-media image-grid"><img data-src="./media/v5/podshar-1-720.webp" data-srcset="./media/v5/podshar-1-720.webp 720w, ./media/v5/podshar-1-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Track review poster" width="720" height="360"><img data-src="./media/v5/podshar-2-720.webp" data-srcset="./media/v5/podshar-2-720.webp 720w, ./media/v5/podshar-2-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Alternate track review poster" width="720" height="360"><img data-src="./media/v5/podshar-3-720.webp" data-srcset="./media/v5/podshar-3-720.webp 720w, ./media/v5/podshar-3-1279.webp 1279w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Standalone black and white mark" width="720" height="721"></div>
           </div>
-        </details>
-        <details id="personality-music" name="projects">
-          <summary><span class="discipline">Poster</span><h3>Personality Music</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="personality-music" class="work-item">
+          <a class="case-trigger" href="#personality-music" aria-controls="personality-music-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/personality-1-176.webp" srcset="./media/v5/personality-1-176.webp 176w, ./media/v5/personality-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Poster</span><h3>Personality Music</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="personality-music-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -334,11 +412,16 @@
               </div>
               <div id="personality-music-description" class="case-description" aria-live="polite"><p lang="en">An event poster centered on a fine line drawing of a building.</p><p lang="ru" hidden>Афиша, построенная вокруг тонкого линейного рисунка здания.</p></div>
             </div>
-            <div class="case-media image-grid"><img src="./media/v4/personality-1.webp" loading="lazy" decoding="async" alt="Personality Music event poster"></div>
+            <div class="case-media image-grid"><img data-src="./media/v5/personality-1-720.webp" data-srcset="./media/v5/personality-1-720.webp 720w, ./media/v5/personality-1-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Personality Music event poster" width="720" height="405"></div>
           </div>
-        </details>
-        <details id="martini" name="projects">
-          <summary><span class="discipline">Posters</span><h3>Martini</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="martini" class="work-item">
+          <a class="case-trigger" href="#martini" aria-controls="martini-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/martini-1-176.webp" srcset="./media/v5/martini-1-176.webp 176w, ./media/v5/martini-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Posters</span><h3>Martini</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="martini-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -347,11 +430,16 @@
               </div>
               <div id="martini-description" class="case-description" aria-live="polite"><p lang="en">Two posters for Martini Asti and Martini Picnic.</p><p lang="ru" hidden>Две афиши для Martini Asti и Martini Picnic.</p></div>
             </div>
-            <div class="case-media image-grid"><img src="./media/v4/martini-1.webp" loading="lazy" decoding="async" alt="Martini Asti poster"><img src="./media/v4/martini-2.webp" loading="lazy" decoding="async" alt="Martini Picnic poster"></div>
+            <div class="case-media image-grid"><img data-src="./media/v5/martini-1-720.webp" data-srcset="./media/v5/martini-1-720.webp 720w, ./media/v5/martini-1-1600.webp 1600w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Martini Asti poster" width="720" height="405"><img data-src="./media/v5/martini-2-720.webp" data-srcset="./media/v5/martini-2-720.webp 720w, ./media/v5/martini-2-1600.webp 1600w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Martini Picnic poster" width="720" height="1018"></div>
           </div>
-        </details>
-        <details id="field-notes" name="projects">
-          <summary><span class="discipline">Photography / Graphics</span><h3>Field notes</h3><span class="disclosure" aria-hidden="true"></span></summary>
+          </div></div>
+        </article>
+        <article id="field-notes" class="work-item">
+          <a class="case-trigger" href="#field-notes" aria-controls="field-notes-panel">
+            <span class="case-preview" aria-hidden="true"><img src="./media/v5/photo-3-176.webp" srcset="./media/v5/photo-3-176.webp 176w, ./media/v5/photo-3-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
+            <span class="discipline">Photography / Graphics</span><h3>Field notes</h3><span class="case-plus" aria-hidden="true"></span>
+          </a>
+          <div class="case-panel" id="field-notes-panel"><div class="case-clip">
           <div class="project">
             <div class="case-copy">
               <div class="case-language" role="group" aria-label="Description language" hidden>
@@ -360,16 +448,37 @@
               </div>
               <div id="field-notes-description" class="case-description" aria-live="polite"><p lang="en">Ten photographs, from autumn textures and portraits to the night sky. Some carry marks, tracing lines and fragments of signal.</p><p lang="ru" hidden>Десять фотографий: осенние детали, портреты и ночное небо. На части кадров есть метки, линии и обрывки сигнала.</p></div>
             </div>
-            <div class="case-media photo-grid"><figure><img src="./media/v4/photo-1.webp" loading="lazy" decoding="async" alt="Dry plants with fine tracking boxes"><figcaption>01</figcaption></figure><figure><img src="./media/v4/photo-2.webp" loading="lazy" decoding="async" alt="Autumn branches with a field of white squares"><figcaption>02</figcaption></figure><figure><img src="./media/v4/photo-3.webp" loading="lazy" decoding="async" alt="A flower crossed by a waveform"><figcaption>03</figcaption></figure><figure><img src="./media/v4/photo-4.webp" loading="lazy" decoding="async" alt="Trees with sharp blocks of color"><figcaption>04</figcaption></figure><figure><img src="./media/v4/photo-5.webp" loading="lazy" decoding="async" alt="A solar panel against the sky"><figcaption>05</figcaption></figure><figure><img src="./media/v4/photo-6.webp" loading="lazy" decoding="async" alt="A figure in a field with a line of signal"><figcaption>06</figcaption></figure><figure><img src="./media/v4/photo-7.webp" loading="lazy" decoding="async" alt="A field with utility poles"><figcaption>07</figcaption></figure><figure><img src="./media/v4/photo-8.webp" loading="lazy" decoding="async" alt="A figure seated among grasses"><figcaption>08</figcaption></figure><figure><img src="./media/v4/photo-9.webp" loading="lazy" decoding="async" alt="Clouds over a field of stars"><figcaption>09</figcaption></figure><figure><img src="./media/v4/photo-10.webp" loading="lazy" decoding="async" alt="A second exposure of the night sky"><figcaption>10</figcaption></figure></div>
+            <div class="case-media photo-grid">
+              <figure class="field-feature"><img data-src="./media/v5/photo-3-720.webp" data-srcset="./media/v5/photo-3-720.webp 720w, ./media/v5/photo-3-1440.webp 1440w, ./media/v5/photo-3-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A flower crossed by a waveform" width="720" height="405"><figcaption>03 / Weak signal</figcaption></figure>
+              <details class="field-ascii"><summary>View the flower in ASCII</summary><div class="field-reproduction"><div class="field-sample"><img src="./media/field-pixel.png" width="46" height="26" alt="Pixel study of the same flower" loading="lazy"><small aria-hidden="true">01 / + [03]</small></div><pre aria-label="ASCII rendering of the white flowers">                       .,,
+
+
+                                  .,;;::,::,
+                                 ;=++:;++,:,
+
+
+                        .
+                  .+o;;#o=;
+                ;*x*%xo; +:
+                .=o;=+,;o+;...+=,        ....,.,,,...
+                   .o.:%x...,;.:;             ..
+                   .;;+=xx=+;
+                   .xxxoxx*+;,
+                :**o+#o**o;                    .
+     ..         .+x=,:;;;:          .   ..
+                                                   ..
+
+                           .</pre></div></details><figure><img data-src="./media/v5/photo-1-720.webp" data-srcset="./media/v5/photo-1-720.webp 720w, ./media/v5/photo-1-1440.webp 1440w, ./media/v5/photo-1-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Dry plants with fine tracking boxes" width="720" height="405"><figcaption>01</figcaption></figure><figure><img data-src="./media/v5/photo-2-720.webp" data-srcset="./media/v5/photo-2-720.webp 720w, ./media/v5/photo-2-1440.webp 1440w, ./media/v5/photo-2-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Autumn branches with a field of white squares" width="720" height="405"><figcaption>02</figcaption></figure><figure><img data-src="./media/v5/photo-4-720.webp" data-srcset="./media/v5/photo-4-720.webp 720w, ./media/v5/photo-4-1440.webp 1440w, ./media/v5/photo-4-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Trees with sharp blocks of color" width="720" height="405"><figcaption>04</figcaption></figure><figure><img data-src="./media/v5/photo-5-720.webp" data-srcset="./media/v5/photo-5-720.webp 720w, ./media/v5/photo-5-1440.webp 1440w, ./media/v5/photo-5-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A solar panel against the sky" width="720" height="405"><figcaption>05</figcaption></figure><figure><img data-src="./media/v5/photo-6-720.webp" data-srcset="./media/v5/photo-6-720.webp 720w, ./media/v5/photo-6-1440.webp 1440w, ./media/v5/photo-6-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A figure in a field with a line of signal" width="720" height="480"><figcaption>06</figcaption></figure><figure><img data-src="./media/v5/photo-7-720.webp" data-srcset="./media/v5/photo-7-720.webp 720w, ./media/v5/photo-7-1440.webp 1440w, ./media/v5/photo-7-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A field with utility poles" width="720" height="405"><figcaption>07</figcaption></figure><figure><img data-src="./media/v5/photo-8-720.webp" data-srcset="./media/v5/photo-8-720.webp 720w, ./media/v5/photo-8-1440.webp 1440w, ./media/v5/photo-8-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A figure seated among grasses" width="720" height="480"><figcaption>08</figcaption></figure><figure><img data-src="./media/v5/photo-9-720.webp" data-srcset="./media/v5/photo-9-720.webp 720w, ./media/v5/photo-9-1440.webp 1440w, ./media/v5/photo-9-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Clouds over a field of stars" width="720" height="480"><figcaption>09</figcaption></figure><figure><img data-src="./media/v5/photo-10-720.webp" data-srcset="./media/v5/photo-10-720.webp 720w, ./media/v5/photo-10-1440.webp 1440w, ./media/v5/photo-10-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A second exposure of the night sky" width="720" height="480"><figcaption>10</figcaption></figure></div>
           </div>
-        </details>
+          </div></div>
+        </article>
       </div>
     </section>
     <section id="contact" class="contact chapters" aria-labelledby="contact-title">
+      <div class="contact-layout">
       <div class="contact-print">
         <div class="folio-line"><span>Correspondence</span><span>Sound + image</span></div>
-        <h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch<span class="spot-ink">.</span></em></h2>
-        <span class="contact-mark" aria-hidden="true">✳</span>
+        <h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch<span class="spot-ink contact-dot">.</span></em></h2>
         <div class="local-copy contact-note">
           <div id="contact-intro-copy" class="case-description" aria-live="polite">
             <div lang="en"><p>For music, motion<br>and collaborations.</p></div>
@@ -381,12 +490,14 @@
           </div>
         </div>
       </div>
+      <figure class="contact-flower" aria-hidden="true"><canvas></canvas></figure>
       <dl class="contact-list">
-        <div><dt>Telegram</dt><dd>Link to come</dd></div>
-        <div><dt>Instagram</dt><dd>Link to come</dd></div>
-        <div><dt>Email</dt><dd>Address to come</dd></div>
+        <div><dt>Beats for artists</dt><dd>Telegram link to come</dd></div>
+        <div><dt>Music for picture</dt><dd>Booking address to come</dd></div>
+        <div><dt>Design &amp; motion</dt><dd>Contact details to come</dd></div>
       </dl>
       <footer><a class="action" href="#index">Back to index ↑</a></footer>
+      </div>
     </section>
   </main>
 </body>
