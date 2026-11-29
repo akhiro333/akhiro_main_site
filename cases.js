@@ -81,6 +81,7 @@ export function attachCases(motionEnabled) {
 
 function attachWaveform(motionEnabled) {
   const project = document.querySelector('#avito');
+  if (!project) return () => {};
   const video = project.querySelector('video');
   const wave = project.querySelector('.audio-wave');
   let values, loading = false, frame = 0, lastIndex = -1, peak = 1;

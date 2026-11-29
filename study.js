@@ -1,9 +1,9 @@
-import { attachCases } from './cases.js?v=7';
-import { atmosphere } from './atmosphere.js?v=7';
-import { score } from './score.js?v=7';
-import { compose } from './composition.js?v=7';
-import { navigate } from './navigation.js?v=7';
-import { contactFlower } from './flower.js?v=7';
+import { attachCases } from './cases.js?v=12';
+import { atmosphere } from './atmosphere.js?v=12';
+import { score } from './score.js?v=12';
+import { compose } from './composition.js?v=12';
+import { letterMorph } from './letter-morph.js?v=12';
+import { navigate, productPage } from './navigation.js?v=12';
 
 const root = document.documentElement;
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -11,7 +11,7 @@ const motion = document.querySelector('.motion-toggle');
 const sound = document.querySelector('.sound-toggle');
 const theme = document.querySelector('.theme-toggle');
 const entry = document.querySelector('.entry');
-const allLinks = [...document.querySelectorAll('nav a')];
+const allLinks = [...document.querySelectorAll('nav a[href^="#"]')];
 const sections = allLinks.map(link => document.getElementById(link.hash.slice(1)));
 let motionOn, audio, scrollFrame = 0;
 
@@ -61,10 +61,39 @@ function setTheme(dark) {
   document.dispatchEvent(new Event('themechange'));
 }
 setTheme(root.dataset.theme === 'dark');
+let themeTransition;
+let wantsDark = root.dataset.theme === 'dark';
 theme.addEventListener('click', () => {
-  setTheme(root.dataset.theme !== 'dark');
-  stored('local', 'folio-theme', root.dataset.theme);
+  wantsDark = !wantsDark;
+  const dark = wantsDark;
+  const apply = () => {
+    if (dark !== wantsDark) return;
+    setTheme(dark);
+    stored('local', 'folio-theme', root.dataset.theme);
+  };
+  themeTransition?.skipTransition();
+  if (!motionOn || !document.startViewTransition) { apply(); return; }
+
+  const box = theme.getBoundingClientRect();
+  const x = box.right-6, y = box.top+box.height/2;
+  const radius = Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  root.classList.add('theme-wiping');
+  const transition = document.startViewTransition(apply);
+  themeTransition = transition;
+  transition.ready.then(() => {
+    root.animate(
+      {clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${Math.ceil(radius)+2}px at ${x}px ${y}px)`]},
+      {duration:650,easing:'cubic-bezier(.67,.06,.28,1)',pseudoElement:'::view-transition-new(root)'}
+    );
+  }).catch(() => {});
+  const cleanup = () => {
+    if (themeTransition !== transition) return;
+    themeTransition = undefined;
+    root.classList.remove('theme-wiping');
+  };
+  transition.finished.then(cleanup,cleanup);
 });
+document.addEventListener('motionchange',()=>{ if(!motionOn)themeTransition?.skipTransition(); });
 
 function setMotion(on) {
   motionOn = on;
@@ -108,11 +137,14 @@ window.addEventListener('resize', updateScroll);
 new ResizeObserver(updateScroll).observe(document.querySelector('main'));
 
 atmosphere(() => motionOn);
-score(() => motionOn);
-compose(() => motionOn);
-contactFlower(() => motionOn);
 const setCase = attachCases(() => motionOn);
-navigate(() => motionOn, setCase, playCue);
+if (root.dataset.page === 'slub') productPage(() => motionOn);
+else {
+  score(() => motionOn);
+  compose(() => motionOn);
+  letterMorph(() => motionOn);
+  navigate(() => motionOn,setCase,playCue);
+}
 
 if (root.classList.contains('opening')) {
   stored('session', 'folio-entered', 'yes');
@@ -121,11 +153,11 @@ if (root.classList.contains('opening')) {
     entry.classList.add('closing');
     root.classList.remove('opening');
     root.classList.add('introduced');
-    setTimeout(() => entry.classList.remove('closing'), 520);
+    setTimeout(() => entry.classList.remove('closing'), 370);
     entry.removeEventListener('pointerdown', reveal);
     document.removeEventListener('keydown', reveal);
   }
-  const timer = setTimeout(reveal, Math.max(0, 2360 - performance.now()));
+  const timer = setTimeout(reveal, Math.max(0, 900 - performance.now()));
   entry.addEventListener('pointerdown', reveal);
   document.addEventListener('keydown', reveal);
 }

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" data-page="slub">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fdfdfd">
+  <meta name="description" content="Slub, an audio plugin for playing with samples and loops.">
+  <title>Slub / Digital products</title>
+  <link rel="icon" href="data:,">
+  <script>try { document.documentElement.dataset.theme=localStorage.getItem("folio-theme")||"light"; } catch {}</script>
+  <script src="../../type.js?v=12"></script>
+  <link rel="stylesheet" href="../../style.css?v=12">
+  <link rel="stylesheet" href="../../composition.css?v=12">
+  <script type="module" src="../../study.js?v=12"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="trail" aria-hidden="true"></canvas>
+  <header class="masthead">
+    <nav aria-label="Main"><a href="../../#products" data-slub-back>← Products</a></nav>
+    <div class="settings" hidden>
+      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><i class="sun" aria-hidden="true">☼</i><span class="switch-track" aria-hidden="true"></span></button>
+      <button class="sound-toggle" type="button" aria-label="Interface sound" aria-pressed="false" title="Switch interface sound"><i class="speaker" aria-hidden="true"></i><span class="switch-track" aria-hidden="true"></span></button>
+      <button class="motion-toggle" type="button" aria-label="Pause motion" aria-pressed="false">Motion</button>
+    </div>
+
+  </header>
+  <main id="main" class="sheet product-page">
+    <div class="product-kicker">Audio software</div>
+    <h1 class="product-title" data-slub-arrival>Slub</h1>
+    <div class="product-description">
+            <div class="case-copy">
+              <div class="case-language" role="group" aria-label="Description language" hidden>
+                <button type="button" data-language="en" aria-pressed="true" aria-controls="slub-description">EN</button>
+                <button type="button" data-language="ru" aria-pressed="false" aria-controls="slub-description">RU</button>
+              </div>
+              <div id="slub-description" class="case-description" aria-live="polite"><p lang="en">A plugin I’m developing for playing with samples and loops. The part I want to show is the session itself: loading a sound, trying different slices and following the results.</p><p lang="ru" hidden>Плагин для сэмплов и лупов, который я разрабатываю. Хочу показать саму сессию: загрузку звука, эксперименты со слайсами и неожиданные результаты.</p></div>
+            </div>
+
+      <p class="session-status">
+        <span class="session-mark" aria-hidden="true"></span>
+        Session recording to come
+      </p>
+    </div>
+  </main>
+</body>
+</html>

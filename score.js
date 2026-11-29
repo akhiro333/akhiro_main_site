@@ -32,8 +32,8 @@ function staff(ctx,w,h,time,ink,accent) {
 
   const states = phrase.map(([beat,n,kind],i) => {
     const x=xOf(beat), y=pitch(x,n), width=gap*.39, height=gap*.26;
-    const u = time === null ? 0 : (time*.83 + i*.71 + (i%3)*.23) % 9;
-    const stage = kind==='rest' ? 0 : u>6.6&&u<7.08 ? 1 : u>=7.08&&u<7.82 ? 2 : u>=7.82&&u<8.13 ? 3 : 0;
+    const u = time === null ? 0 : (time + i*.319 + (i%3)*.094) % 3.18;
+    const stage = kind==='rest' ? 0 : u>2.20&&u<2.40 ? 1 : u>=2.40&&u<2.68 ? 2 : u>=2.68&&u<2.76 ? 3 : 0;
     const up = n<5 || kind==='beam' || kind==='tie';
     const edge=x+(up ? width*.87 : -width*.87);
     return {x,y,width,height,kind,u,stage,edge,stem:y+(up?-2.75:2.75)*gap};
@@ -54,8 +54,8 @@ function staff(ctx,w,h,time,ink,accent) {
       continue;
     }
     if (stage===2) {
-      const spread=(u-7.08)/.74;
-      ctx.font = `${gap*.72}px Departure, monospace`;
+      const spread=(u-2.40)/.28;
+      ctx.font = `${gap*.72}px Commit, monospace`;
       ctx.globalAlpha = Math.sin((1-spread)*Math.PI*.58)*.93;
       for(let j=0;j<4;j++){
         ctx.fillStyle=j===2 ? accent : ink;
@@ -77,7 +77,7 @@ function staff(ctx,w,h,time,ink,accent) {
       if(kind==='open') ctx.stroke(); else ctx.fill();
       ctx.restore();
     }
-    if (u>8.13 && kind!=='rest') ctx.globalAlpha=Math.min(1,.42+(u-8.13)*1.8);
+    if (u>2.76) ctx.globalAlpha=Math.min(1,.48+(u-2.76)*3.3);
     ctx.beginPath(); ctx.moveTo(edge,y); ctx.lineTo(edge,stem); ctx.stroke();
     if (kind==='beam' && states[i+1]?.stage<2) {
       const next=states[i+1];
@@ -90,27 +90,47 @@ function staff(ctx,w,h,time,ink,accent) {
   }
 }
 
-function portrait(ctx,w,h,phase,x,response,ink,accent) {
-  const size=Math.min(w*.44,h*.45);
-  const turn=.49+.14*Math.sin(phase*.46)+response*(x-.5)*.65;
-  ctx.save();
-  ctx.translate(w/2,h/2); ctx.rotate(-.32);
-  ctx.strokeStyle=ink; ctx.lineWidth=.85;
-  for(let row=0;row<5;row++){
-    const depth=row/4-.5;
-    ctx.beginPath();
-    for(let i=0;i<=136;i++){
-      const angle=Math.PI*2*i/136;
-      const u=size*(.92*Math.sin(angle)+depth*.29*Math.cos(2*angle));
-      const v=size*(.58*Math.sin(2*angle+turn+depth*.44)+depth*.38*Math.cos(angle+phase*.17));
-      if(i===0)ctx.moveTo(u,v);else ctx.lineTo(u,v);
+const ribbonPeriod = 4.2;
+
+function ribbon(ctx,w,h,time,ink,accent) {
+  const phase = time/ribbonPeriod*Math.PI*2;
+  const layers = 9, samples = 96;
+  const size = Math.min(w*.465,h*.57);
+  const turn = .25+.43*Math.sin(phase);
+  const bend = .43+.14*Math.sin(phase+.65);
+  const curves = [];
+  let left=Infinity,right=-Infinity,top=Infinity,bottom=-Infinity;
+  for (let layer=0;layer<layers;layer++) {
+    const strip=(layer/(layers-1)-.5)*.47;
+    const points=[];
+    for(let i=0;i<=samples;i++) {
+      const t=i/samples*Math.PI*2;
+      const twist=t+.55*Math.sin(phase+t);
+      const x=Math.sin(t)*Math.cos(turn)+(.38*Math.cos(t)+strip*Math.cos(twist))*Math.sin(turn);
+      const y=bend*Math.sin(2*t+.28*Math.cos(phase))+.10*Math.sin(t)+strip*Math.sin(twist);
+      left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);
+      points.push([x,y]);
     }
-    ctx.closePath(); ctx.stroke();
+    curves.push(points);
   }
+  const cx=w*.5-(left+right)*size*.5,cy=h*.5-(top+bottom)*size*.5;
+  ctx.strokeStyle=ink;
+  ctx.lineWidth=.85;
+  for (const points of curves) {
+    ctx.beginPath();
+    points.forEach(([x,y],i)=> {
+      if(i===0)ctx.moveTo(cx+x*size,cy+y*size);
+      else ctx.lineTo(cx+x*size,cy+y*size);
+    });
+    ctx.closePath();
+    ctx.stroke();
+  }
+  const index=Math.floor((.64+time/ribbonPeriod)%1*samples);
+  const [x,y]=curves[4][index];
   ctx.fillStyle=accent;
-  const head=phase*.34;
-  ctx.fillRect(size*.92*Math.sin(head)-2,size*.58*Math.sin(2*head+turn)-2,4,4);
-  ctx.restore();
+  ctx.fillRect(cx+x*size-1.5,cy+y*size-1.5,3,3);
+  const beat=time%2.1;
+  return (beat>=.61 && beat<.72) || (beat>=.80 && beat<1.06);
 }
 
 export function score(motionOn) {
@@ -118,7 +138,8 @@ export function score(motionOn) {
     canvas,ctx:canvas.getContext('2d'),visible:false,w:0,h:0,time:0,
     stereo:canvas.closest('.scope')!==null
   })).filter(p=>p.ctx);
-  let frame=0,previous=0,ink,accent,x=.5,target=.5,response=0,pressure=0;
+  const hero = document.querySelector('.hero');
+  let frame=0,previous=0,ink,accent;
   function schedule() { if(!frame&&!document.hidden) frame=requestAnimationFrame(render); }
   function palette() {
     const css=getComputedStyle(document.documentElement);
@@ -130,7 +151,7 @@ export function score(motionOn) {
     frame=0;
     if(document.hidden)return;
     if(motionOn()&&previous&&now-previous<30){schedule();return;}
-    const dt=previous?Math.min((now-previous)/1000,.05):0;
+    const dt=previous?Math.min((now-previous)/1000,.1):0;
     previous=now;
     let active=false;
     for(const plot of plots) {
@@ -140,9 +161,8 @@ export function score(motionOn) {
       if(motionOn())plot.time+=dt;
       ctx.clearRect(0,0,w,h);
       if(plot.stereo){
-        x+=(target-x)*Math.min(1,dt*9);
-        response+=(pressure-response)*Math.min(1,dt*9);
-        portrait(ctx,w,h,plot.time,x,motionOn()?response:0,ink,accent);
+        const hit = ribbon(ctx,w,h,motionOn()?plot.time:0,ink,accent);
+        hero.toggleAttribute('data-strike',hit && motionOn());
       } else staff(ctx,w,h,motionOn()?plot.time:null,ink,accent);
     }
     if(active&&motionOn())schedule();
@@ -165,17 +185,10 @@ export function score(motionOn) {
   });
   for(const plot of plots){
     intersection.observe(plot.canvas); resize.observe(plot.canvas);
-    if(plot.stereo){
-      plot.canvas.addEventListener('pointermove',e=>{
-        const box=plot.canvas.getBoundingClientRect();
-        target=(e.clientX-box.left)/box.width;
-        pressure=1;
-      },{passive:true});
-      plot.canvas.addEventListener('pointerleave',()=>{pressure=0;});
-    }
+
   }
   document.addEventListener('themechange',palette);
-  document.addEventListener('motionchange',()=>{previous=0;schedule();});
+  document.addEventListener('motionchange',()=>{previous=0;hero.removeAttribute('data-strike');schedule();});
   document.addEventListener('visibilitychange',()=>{previous=0;schedule();});
   document.fonts.ready.then(schedule);
   palette();
