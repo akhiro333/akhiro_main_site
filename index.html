@@ -4,545 +4,153 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fdfdfd">
-  <meta name="description" content="Music production, sound for moving images, graphics and audio tools.">
-  <title>Sound / Visual work</title>
+  <meta name="description" content="akhiro — music for ads and artists, motion design, titles and graphics. Moscow.">
+  <title>akhiro — music & motion</title>
   <link rel="icon" href="data:,">
   <script>
-    const page = document.documentElement;
-    try {
-      page.dataset.theme = localStorage.getItem('folio-theme') || 'light';
-      const motion = sessionStorage.getItem('folio-motion');
-      if (!location.hash && !sessionStorage.getItem('folio-entered') &&
-          motion !== 'off' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        page.classList.add('opening');
-        setTimeout(() => page.classList.remove('opening'), 1650);
-      }
-    } catch {}
+    (() => {
+      const root = document.documentElement;
+      try {
+        root.dataset.theme = localStorage.getItem('folio-theme') || 'light';
+        const lang = localStorage.getItem('folio-lang');
+        if (lang === 'ru' || lang === 'en') root.lang = lang;
+      } catch {}
+      root.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+      root.classList.add('js');
+    })();
   </script>
-  <style>.entry{display:none}html.opening .entry{display:grid;position:fixed;inset:0;z-index:5;background:#fdfdfd}html.opening[data-theme=dark] .entry{background:#080808}</style>
-  <script src="./type.js?v=12"></script>
-  <link rel="stylesheet" href="./style.css?v=12">
-  <link rel="stylesheet" href="./composition.css?v=12">
-  <script type="module" src="./study.js?v=12"></script>
+  <link rel="preload" href="./fonts/inter-tight/InterTight-VF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./fonts/departure-mono/DepartureMono-1.500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./fonts/folio.css?v=30">
+  <link rel="stylesheet" href="./site.css?v=30">
+  <script type="module" src="./app.js?v=30"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
-  <div class="entry" aria-hidden="true">
-    <div class="entry-print"><span class="entry-hear">hear</span><i></i><em>see.</em></div>
-    <div class="entry-scale"><span>sound</span><b></b><span>image</span></div>
-  </div>
+  <a class="skip" href="#work" data-i18n="skip">Skip to content</a>
   <canvas class="trail" aria-hidden="true"></canvas>
-  <header class="masthead">
-    <nav aria-label="Main">
-      <a href="#index" aria-current="location">Index</a>
-      <a href="#about">About</a>
-      <a href="#music">Music</a>
-      <a href="#work">Design</a>
-      <a href="#products">Products</a>
-      <a href="#contact">Contact</a>
+
+  <header class="bar">
+    <a class="bar-mark" href="#top">akhiro</a>
+    <nav class="bar-nav mono" aria-label="Main">
+      <a href="#work" data-i18n="nav.work">work</a>
+      <a href="#about" data-i18n="nav.about">about</a>
+      <a href="#b-side" data-i18n="nav.bside">b-side</a>
+      <a href="#contact" data-i18n="nav.contact">contact</a>
     </nav>
-    <div class="settings" hidden>
-      <button class="theme-toggle" type="button" aria-label="Dark theme" aria-pressed="false" title="Switch theme"><i class="sun" aria-hidden="true">☼</i><span class="switch-track" aria-hidden="true"></span></button>
-      <button class="sound-toggle" type="button" aria-label="Interface sound" aria-pressed="false" title="Switch interface sound"><i class="speaker" aria-hidden="true"></i><span class="switch-track" aria-hidden="true"></span></button>
-      <button class="motion-toggle" type="button" aria-label="Pause motion" aria-pressed="false">Motion</button>
+    <div class="bar-controls mono">
+      <div class="lang" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">en</button><button type="button" data-lang="ru" aria-pressed="false">ru</button>
+      </div>
+      <button class="toggle theme-toggle" type="button" aria-pressed="false" data-i18n-label="theme" aria-label="Dark theme"><i class="sun" aria-hidden="true">☼</i></button>
+      <button class="toggle sound-toggle" type="button" aria-pressed="false" data-i18n-label="sound" aria-label="Interface sound"><i class="speaker" aria-hidden="true"></i></button>
     </div>
-    <div class="reading-line" aria-hidden="true"></div>
+    <i class="bar-progress" aria-hidden="true"></i>
   </header>
-  <main id="main" class="sheet">
-    <div class="opening-pages">
-    <section id="index" aria-labelledby="title">
-      <div class="hero">
-        <div class="folio-line"><span>Independent producer &amp; designer</span><span>Selected works</span></div>
-        <h1 id="title" class="headline" aria-label="I hear it before I see it.">
-          <span class="line line-sound"><span data-morph>I hear it</span></span>
-          <span class="line line-before"><i aria-hidden="true"></i>be<span class="spot-ink">f</span>ore</span>
-          <span class="line line-visual"><span data-morph>I</span> <em data-pixel><span class="pen-ink">see it.</span><i aria-hidden="true"></i><canvas aria-hidden="true"></canvas></em></span>
-        </h1>
-        <figure class="scope" aria-hidden="true"><canvas></canvas><figcaption>L × R</figcaption></figure>
-        <span class="side-note" aria-hidden="true">sound / moving image</span>
-        <div class="hero-credit"><span class="star" aria-hidden="true">✳</span><div class="local-copy ">
-          <div id="credits-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>Beats for artists.<br>Music for picture.<br>Type in motion.</p></div>
-            <div lang="ru" hidden><p>Биты для артистов.<br>Музыка для видео.<br>Типографика в движении.</p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="credits-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="credits-copy">RU</button>
-          </div>
-        </div></div>
+
+  <main id="main">
+    <!-- Hero: type only. One sentence at the top, the name as a keyboard along the bottom edge. -->
+    <section id="top" class="hero" aria-labelledby="hero-name">
+      <div class="hero-head">
+        <p class="hero-line"><span data-i18n="hero.line1">I write music for brands and artists</span> <span data-i18n="hero.line2">and make the picture</span> <em data-i18n="hero.move">move</em><span data-i18n="hero.line3"> to it.</span></p>
+        <dl class="hero-facts mono">
+          <div><dt data-i18n="hero.k.who">who</dt><dd data-i18n="hero.who">music producer &amp; motion designer</dd></div>
+          <div><dt data-i18n="hero.k.where">where</dt><dd data-i18n="hero.where">moscow, 20 y.o.</dd></div>
+          <div><dt data-i18n="hero.k.with">worked with</dt><dd class="clients"></dd></div>
+        </dl>
       </div>
-      <div class="intro"><div class="local-copy ">
-          <div id="intro-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>I produce artists, score moving images and build my own <strong>audio tools.</strong></p></div>
-            <div lang="ru" hidden><p>Продюсирую артистов, пишу музыку для видео и разрабатываю свои <strong>аудиоинструменты.</strong></p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="intro-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="intro-copy">RU</button>
-          </div>
-        </div><a class="action" href="#about">Inside the session <span aria-hidden="true">↓</span></a></div>
+      <div class="hero-foot">
+        <p class="hero-hint mono" data-i18n="hero.hint">↓ the name is a keyboard. tap a letter</p>
+        <a class="hero-down mono" href="#work"><span data-i18n="hero.down">selected work</span> ↓</a>
+      </div>
+      <h1 id="hero-name" class="hero-name" aria-label="akhiro"><span class="keys" aria-hidden="true"></span></h1>
     </section>
 
-    <section id="about" class="about chapters" aria-labelledby="about-title">
-      <div class="work-intro about-intro">
-        <figure class="about-photo">
-          <div class="portrait-space" aria-hidden="true"><pre class="portrait-imprint">
-              ,
-          :,:,=,:,:,:,
-       :,:======++====,:
-    :,:+================:
-    ,++==================:
-   ,+=====================:,
-   :+=====================+:
-    :,:,==================:
-        ,:==============,:,
-          :+++++=======,
-          ,+=======++++:,
-        :,+++::::::::::::,:
-        ,:::::::::::.:::::::,
-   ,:,:,:::::+++++++::::::+::,:,:,:,
-  ,+++:++++++++++++++::+::++::::::+=,
- ,:++++++++++++++++++++::+++++++++==:
-,::==++++===========================,
-:====================================,
-,:,:,:,:,:,:,:,:,:,:,:,:,:,:,:,:,:,:,:</pre></div>
-          <figcaption>Portrait to come</figcaption>
-        </figure>
-        <h2 id="about-title" aria-label="Inside the session."><span data-morph>Inside</span><br><em>the session.</em></h2>
-        <div class="local-copy about-copy">
-          <div id="bio-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>I’m [name], 20, from Moscow. I produce music, work with artists, and make sound and visuals for moving images.</p></div>
-            <div lang="ru" hidden><p>Я [name], мне 20, я из Москвы. Продюсирую музыку, работаю с артистами и делаю звук и графику для видео.</p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="bio-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="bio-copy">RU</button>
-          </div>
-          <a class="action bio-product" href="./products/slub/" data-slub-link>Audio tools / <span data-slub-sign>Slub</span> ↗</a>
-        </div>
+    <!-- Interlude: what I am doing right now, by the Moscow clock. -->
+    <section class="status" aria-labelledby="status-title">
+      <h2 id="status-title" class="visually-hidden" data-i18n="status.title">right now</h2>
+      <p class="status-clock" aria-hidden="true"><span class="status-h">--</span><span class="status-colon">:</span><span class="status-m">--</span></p>
+      <div class="status-text">
+        <p class="status-where mono" data-i18n="status.where">in moscow. right now I am</p>
+        <p class="status-task" aria-live="off"></p>
+        <p class="status-bar mono" aria-hidden="true"></p>
       </div>
     </section>
-    </div>
-    <aside class="edit-pair" aria-label="Studio work">
-      <a class="edit-link loop-link" href="./products/slub/" data-slub-link>
-        <span class="edit-label" aria-hidden="true"><span class="loop-roll"><span>Loop</span><span>Loop</span></span></span>
-        <span class="edit-caption"><span class="visually-hidden">Loop / </span><span data-slub-sign>Slub</span> ↗</span>
-      </a>
-      <a class="edit-link cut-link" href="#avito">
-        <span class="edit-label" aria-hidden="true"><span class="cut-base">Cut</span><span class="cut-italic">Cut</span></span>
-        <span class="edit-caption"><span class="visually-hidden">Cut / </span>Music for Avito ↗</span>
-      </a>
-    </aside>
-    <section id="music" class="work chapters" aria-labelledby="music-title">
-      <div class="work-intro"><h2 id="music-title" aria-label="Music & sound."><span data-morph>Music</span> <em>& sound.</em></h2><div class="local-copy chapter-copy">
-          <div id="music-intro-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>Production, music for moving images and audio tools.</p></div>
-            <div lang="ru" hidden><p>Продакшн, музыка для видео и аудиоинструменты.</p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="music-intro-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="music-intro-copy">RU</button>
-          </div>
-        </div></div>
-      <figure class="music-score">
-        <canvas aria-label="Five-line graphic score" role="img"></canvas>
-        <figcaption><a class="action" href="#avito">Avito / Full mix ↗</a></figcaption>
+
+    <!-- A-side: commercial work. -->
+    <section id="work" class="aside" aria-labelledby="work-title">
+      <header class="sec-head">
+        <p class="sec-side mono"><span data-i18n="work.side">a-side</span> <b class="work-count"></b></p>
+        <h2 id="work-title" class="sec-title"><span data-i18n="work.title">selected</span> <em data-i18n="work.title2">work</em></h2>
+        <p class="sec-note" data-i18n="work.note"></p>
+        <div class="filters mono" role="group" aria-label="Filter">
+          <button type="button" data-filter="all" aria-pressed="true"><span data-i18n="filter.all">all</span><sup></sup></button>
+          <button type="button" data-filter="music" aria-pressed="false"><span data-i18n="filter.music">music</span><sup></sup></button>
+          <button type="button" data-filter="motion" aria-pressed="false"><span data-i18n="filter.motion">motion</span><sup></sup></button>
+          <button type="button" data-filter="design" aria-pressed="false"><span data-i18n="filter.design">design</span><sup></sup></button>
+        </div>
+      </header>
+      <ol class="index" aria-label="Selected work"></ol>
+      <img class="peek" alt="" aria-hidden="true">
+    </section>
+
+    <!-- Interlude on black: the glowing ASCII butterfly (Figma refs, butterfly.py). -->
+    <section class="metamorph" aria-labelledby="meta-title">
+      <canvas class="metamorph-canvas" aria-hidden="true"></canvas>
+      <h2 id="meta-title" class="metamorph-type">
+        <span class="mt1" data-i18n="meta.1">first there was sound.</span>
+        <em class="mt2" data-i18n="meta.2">then it started to move.</em>
+      </h2>
+    </section>
+
+    <!-- About: a plain note, numbers taken from the work list, services. -->
+    <section id="about" class="about" aria-labelledby="about-title">
+      <h2 id="about-title" class="sec-title about-title"><span data-i18n="about.title">about</span> <em data-i18n="about.title2">me.</em></h2>
+      <div class="about-copy">
+        <p class="about-bio" data-i18n="about.bio"></p>
+        <p class="about-more" data-i18n="about.more"></p>
+      </div>
+      <ul class="facts" aria-label="Numbers"></ul>
+      <div class="about-do">
+        <p class="mono about-label" data-i18n="about.do">what I do</p>
+        <ol class="services" aria-label="Services"></ol>
+      </div>
+    </section>
+
+    <!-- One hand gesture crosses the fold between the two sides. -->
+    <div class="gesture" aria-hidden="true"><svg viewBox="0 0 1600 520" preserveAspectRatio="none"><path class="gesture-path"/></svg></div>
+
+    <!-- B-side: independent work and experiments on grey paper. -->
+    <section id="b-side" class="bside" aria-labelledby="bside-title">
+      <header class="sec-head bside-head">
+        <p class="sec-side mono"><span data-i18n="bside.side">b-side</span> <b class="bside-count"></b></p>
+        <h2 id="bside-title" class="sec-title bside-title">b-<em>side</em></h2>
+        <p class="sec-note" data-i18n="bside.note"></p>
+      </header>
+      <div class="collage"></div>
+      <figure class="score-strip music-score">
+        <canvas aria-label="Graphic score" role="img"></canvas>
+        <figcaption class="mono"><b data-i18n="bside.study">study</b> <span data-i18n="bside.score">graphic score in motion</span></figcaption>
       </figure>
-      <div class="catalog" data-collection="commercial">
-        <div class="collection-switch" role="group" aria-label="Music collection">
-          <button type="button" data-collection-choice="commercial" aria-controls="music-commercial" aria-pressed="true">Commercial</button>
-          <button type="button" data-collection-choice="independent" aria-controls="music-independent" aria-pressed="false">Independent</button>
-          <span class="collection-ink" aria-hidden="true"><span>Commercial</span><span>Independent</span></span>
-        </div>
-        <div id="music-commercial" class="collection-panel" data-collection-panel="commercial">
+    </section>
 
-          <div class="work-list">
-          <article id="avito" class="work-item">
-          <a class="case-trigger" href="#avito" aria-controls="avito-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/avito-176.webp" srcset="./media/v5/avito-176.webp 176w, ./media/v5/avito-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Music for advertising</span><h3>Avito / Special Equipment</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="avito-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="avito-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="avito-description">RU</button>
-              </div>
-              <div id="avito-description" class="case-description" aria-live="polite"><p lang="en">I wrote the music for a twenty-second spot built around machinery, animated product cards and the closing line.</p><p lang="ru" hidden>Я написал музыку для двадцатисекундного ролика с крупными планами техники, анимированными карточками и финальной репликой.</p></div>
-            </div>
-            <figure class="case-media avito-media"><video playsinline controls preload="none" data-poster="./media/v5/avito-720.webp" data-poster-large="./media/v5/avito-1440.webp" data-compact="./media/v5/avito-960.mp4" data-src="./media/v5/avito.mp4" aria-label="Avito with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/avito.mp4" download>Save MP4 ↓</a></figcaption><div class="wave-panel"><div class="wave-info"><span>Music for the spot</span><span>Full mix</span></div><pre class="audio-wave" aria-hidden="true"></pre></div></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="uralsib" class="work-item">
-          <a class="case-trigger" href="#uralsib" aria-controls="uralsib-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/uralsib-176.webp" srcset="./media/v5/uralsib-176.webp 176w, ./media/v5/uralsib-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Music for advertising</span><h3>Uralsib / Father Frost</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="uralsib-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="uralsib-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="uralsib-description">RU</button>
-              </div>
-              <div id="uralsib-description" class="case-description" aria-live="polite"><p lang="en">Music for a holiday spot that moves between an on-stage performance and a story told through short cuts.</p><p lang="ru" hidden>Музыка для новогоднего ролика, где выступление на сцене чередуется с короткими сценами истории.</p></div>
-            </div>
-            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v5/uralsib-720.webp" data-poster-large="./media/v5/uralsib-1280.webp" data-compact="./media/v5/uralsib-960.mp4" data-src="./media/v5/uralsib.mp4" aria-label="Uralsib with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/uralsib.mp4" download>Save MP4 ↓</a></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="insight" class="work-item">
-          <a class="case-trigger" href="#insight" aria-controls="insight-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/insight-176.webp" srcset="./media/v5/insight-176.webp 176w, ./media/v5/insight-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Sound / Motion</span><h3>Insight Music</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="insight-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="insight-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="insight-description">RU</button>
-              </div>
-              <div id="insight-description" class="case-description" aria-live="polite"><p lang="en">Sound and a five-second motion piece. The wordmark folds, stretches and returns to its final shape.</p><p lang="ru" hidden>Звук и пятисекундная анимация. Название складывается, растягивается и возвращается к финальной форме.</p></div>
-            </div>
-            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v5/insight-720.webp" data-poster-large="./media/v5/insight-1280.webp" data-src="./media/v5/insight.mp4" aria-label="Insight Music ident"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/insight.mp4" download>Save MP4 ↓</a></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          </div>
-        </div>
-        <div id="music-independent" class="collection-panel" data-collection-panel="independent" hidden>
-
-          <div class="work-list">
-          <p class="catalog-empty">Independent releases will be listed here once they’re ready.</p>
-          </div>
+    <!-- Contact: black, the ASCII flower blooming in a loop. -->
+    <section id="contact" class="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="contact-type">
+        <span class="contact-row c1" data-i18n="contact.title">let’s make</span>
+        <span class="contact-row c2"><em data-i18n="contact.title2">cool stuff</em><span class="contact-dot" aria-hidden="true">.</span></span>
+      </h2>
+      <div class="contact-body">
+        <div class="contact-flower"><canvas aria-hidden="true"></canvas></div>
+        <div class="contact-side">
+          <p class="contact-note" data-i18n="contact.note"></p>
+          <a class="contact-main" href="https://t.me/axupa3" target="_blank" rel="noopener"><span>Telegram</span><span class="contact-arrow" aria-hidden="true">↗</span></a>
+          <p class="contact-soon mono" data-i18n="contact.soon">instagram, tiktok, boosty and email: soon</p>
         </div>
       </div>
-    </section>
-    <section id="work" class="work chapters" aria-labelledby="work-title">
-      <div class="work-intro"><h2 id="work-title" aria-label="Design & motion."><span data-morph>Design</span> <em>& motion.</em></h2><div class="local-copy chapter-copy">
-          <div id="design-intro-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>Motion, typography, covers and photography.</p></div>
-            <div lang="ru" hidden><p>Моушн, типографика, обложки и фотография.</p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="design-intro-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="design-intro-copy">RU</button>
-          </div>
-        </div></div>
-      <div class="catalog" data-collection="commercial">
-        <div class="collection-switch" role="group" aria-label="Design collection">
-          <button type="button" data-collection-choice="commercial" aria-controls="work-commercial" aria-pressed="true">Commercial</button>
-          <button type="button" data-collection-choice="independent" aria-controls="work-independent" aria-pressed="false">Independent</button>
-          <span class="collection-ink" aria-hidden="true"><span>Commercial</span><span>Independent</span></span>
-        </div>
-        <div id="work-commercial" class="collection-panel" data-collection-panel="commercial">
-          <div class="work-list">
-          <article id="colour-of-mind" class="work-item">
-          <a class="case-trigger" href="#colour-of-mind" aria-controls="colour-of-mind-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/colour-1-176.webp" srcset="./media/v5/colour-1-176.webp 176w, ./media/v5/colour-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Motion graphics</span><h3>Colour of Mind</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="colour-of-mind-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="colour-of-mind-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="colour-of-mind-description">RU</button>
-              </div>
-              <div id="colour-of-mind-description" class="case-description" aria-live="polite"><p lang="en">Tracking marks, grids and fragments of light move across five live-action shots.</p><p lang="ru" hidden>Метки трекинга, сетки и вспышки света проходят через пять кадров.</p></div>
-            </div>
-            <figure class="case-media shot-gallery colour-case"><div class="shot-stage"><span class="shot-number" aria-hidden="true"></span><video playsinline controls preload="none" data-poster="./media/v5/colour-1-720.webp" data-poster-large="./media/v5/colour-1-1440.webp" data-src="./media/v5/colour-1.mp4" aria-label="Shot / 1" muted loop></video></div><figcaption><span>Shot</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="colour-1" data-poster="./media/v5/colour-1-720.webp" data-poster-large="./media/v5/colour-1-1440.webp">01</button><button type="button" aria-pressed="false" data-clip="colour-2" data-poster="./media/v5/colour-2-720.webp" data-poster-large="./media/v5/colour-2-1440.webp">02</button><button type="button" aria-pressed="false" data-clip="colour-3" data-poster="./media/v5/colour-3-720.webp" data-poster-large="./media/v5/colour-3-1440.webp">03</button><button type="button" aria-pressed="false" data-clip="colour-4" data-poster="./media/v5/colour-4-720.webp" data-poster-large="./media/v5/colour-4-1440.webp">04</button><button type="button" aria-pressed="false" data-clip="colour-5" data-poster="./media/v5/colour-5-720.webp" data-poster-large="./media/v5/colour-5-1440.webp">05</button></div></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="definity" class="work-item">
-          <a class="case-trigger" href="#definity" aria-controls="definity-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/definity-176.webp" srcset="./media/v5/definity-176.webp 176w, ./media/v5/definity-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Product motion</span><h3>Definity</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="definity-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="definity-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="definity-description">RU</button>
-              </div>
-              <div id="definity-description" class="case-description" aria-live="polite"><p lang="en">A product insert with a rotating phone, green terrain and animated interface details.</p><p lang="ru" hidden>Продуктовая вставка с вращающимся телефоном, зелёным ландшафтом и движением интерфейса.</p></div>
-            </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/definity-720.webp" data-poster-large="./media/v5/definity-1440.webp" data-compact="./media/v5/definity-960.mp4" data-src="./media/v5/definity.mp4" aria-label="Definity full spot with sound"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/definity.mp4" download>Save MP4 ↓</a></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="attention" class="work-item">
-          <a class="case-trigger" href="#attention" aria-controls="attention-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/attention-176.webp" srcset="./media/v5/attention-176.webp 176w, ./media/v5/attention-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Title sequence</span><h3>The Price of Attention</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="attention-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="attention-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="attention-description">RU</button>
-              </div>
-              <div id="attention-description" class="case-description" aria-live="polite"><p lang="en">A small figure under a beam of color, with rings of light gathering around it before the title appears.</p><p lang="ru" hidden>Маленькая фигура под цветным лучом. Световые кольца собираются вокруг неё перед появлением титра.</p></div>
-            </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/attention-720.webp" data-poster-large="./media/v5/attention-1280.webp" data-compact="./media/v5/attention-960.mp4" data-src="./media/v5/attention.mp4" aria-label="The Price of Attention opener"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/attention.mp4" download>Save MP4 ↓</a></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="dinamo" class="work-item">
-          <a class="case-trigger" href="#dinamo" aria-controls="dinamo-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/dinamo-1-176.webp" srcset="./media/v5/dinamo-1-176.webp 176w, ./media/v5/dinamo-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Motion graphics</span><h3>Dinamo</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="dinamo-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="dinamo-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="dinamo-description">RU</button>
-              </div>
-              <div id="dinamo-description" class="case-description" aria-live="polite"><p lang="en">Five short graphics that turn a goal, a photograph and the energy of a crowd into motion.</p><p lang="ru" hidden>Пять коротких фрагментов, в которых гол, фотография и энергия трибун превращаются в движение.</p></div>
-            </div>
-            <figure class="case-media shot-gallery"><video playsinline controls preload="none" data-poster="./media/v5/dinamo-1-720.webp" data-poster-large="./media/v5/dinamo-1-1280.webp" data-src="./media/v5/dinamo-1.mp4" aria-label="Clip / 1" muted loop></video><figcaption><span>Clip</span><div role="group" aria-label="Select a clip"><button type="button" aria-pressed="true" data-clip="dinamo-1" data-poster="./media/v5/dinamo-1-720.webp" data-poster-large="./media/v5/dinamo-1-1280.webp">01</button><button type="button" aria-pressed="false" data-clip="dinamo-2" data-poster="./media/v5/dinamo-2-720.webp" data-poster-large="./media/v5/dinamo-2-1280.webp">02</button><button type="button" aria-pressed="false" data-clip="dinamo-3" data-poster="./media/v5/dinamo-3-720.webp" data-poster-large="./media/v5/dinamo-3-1280.webp">03</button><button type="button" aria-pressed="false" data-clip="dinamo-4" data-poster="./media/v5/dinamo-4-720.webp" data-poster-large="./media/v5/dinamo-4-1280.webp">04</button><button type="button" aria-pressed="false" data-clip="dinamo-5" data-poster="./media/v5/dinamo-5-720.webp" data-poster-large="./media/v5/dinamo-5-1280.webp">05</button></div></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="uzel" class="work-item">
-          <a class="case-trigger" href="#uzel" aria-controls="uzel-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/uzel-176.webp" srcset="./media/v5/uzel-176.webp 176w, ./media/v5/uzel-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="381"></span>
-            <span class="discipline">Interface motion</span><h3>Uzel Invest</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="uzel-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="uzel-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="uzel-description">RU</button>
-              </div>
-              <div id="uzel-description" class="case-description" aria-live="polite"><p lang="en">Motion for a vertical investment interface. Charts, cards and indicators appear in sequence.</p><p lang="ru" hidden>Анимация вертикального инвестиционного интерфейса. Графики, карточки и показатели появляются по очереди.</p></div>
-            </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/uzel-720.webp" data-poster-large="./media/v5/uzel-800.webp" data-src="./media/v5/uzel.mp4" aria-label="Uzel Invest interface motion" muted loop></video></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="sluzhenie" class="work-item">
-          <a class="case-trigger" href="#sluzhenie" aria-controls="sluzhenie-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/sluzhenie-176.webp" srcset="./media/v5/sluzhenie-176.webp 176w, ./media/v5/sluzhenie-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Title sequence</span><h3>Sluzhenie</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="sluzhenie-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="sluzhenie-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="sluzhenie-description">RU</button>
-              </div>
-              <div id="sluzhenie-description" class="case-description" aria-live="polite"><p lang="en">A documentary title built around the gradual reveal of a handwritten word.</p><p lang="ru" hidden>Титр документального проекта, в котором постепенно проявляется рукописное слово.</p></div>
-            </div>
-            <figure class="case-media"><video playsinline controls preload="none" data-poster="./media/v5/sluzhenie-720.webp" data-poster-large="./media/v5/sluzhenie-1280.webp" data-src="./media/v5/sluzhenie.mp4" aria-label="Sluzhenie title" muted loop></video></figure>
-          </div>
-          </div></div>
-        </article>
-          <article id="different-cards" class="work-item">
-          <a class="case-trigger" href="#different-cards" aria-controls="different-cards-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/cards-1-176.webp" srcset="./media/v5/cards-1-176.webp 176w, ./media/v5/cards-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Presentation design</span><h3>Different Cards</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="different-cards-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="different-cards-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="different-cards-description">RU</button>
-              </div>
-              <div id="different-cards-description" class="case-description" aria-live="polite"><p lang="en">A presentation for a travel format about a father and daughter. Bright color blocks and portraits carry the story across the slides.</p><p lang="ru" hidden>Презентация тревел-формата об отце и дочери. История держится на ярких цветовых блоках и портретах.</p></div>
-            </div>
-            <div class="case-media image-grid"><img data-src="./media/v5/cards-1-720.webp" data-srcset="./media/v5/cards-1-720.webp 720w, ./media/v5/cards-1-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Title slide" width="720" height="405"><img data-src="./media/v5/cards-2-720.webp" data-srcset="./media/v5/cards-2-720.webp 720w, ./media/v5/cards-2-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="About the format" width="720" height="405"><img data-src="./media/v5/cards-3-720.webp" data-srcset="./media/v5/cards-3-720.webp 720w, ./media/v5/cards-3-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Production summary" width="720" height="405"></div>
-          </div>
-          </div></div>
-        </article>
-          <article id="personality-music" class="work-item">
-          <a class="case-trigger" href="#personality-music" aria-controls="personality-music-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/personality-1-176.webp" srcset="./media/v5/personality-1-176.webp 176w, ./media/v5/personality-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Poster</span><h3>Personality Music</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="personality-music-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="personality-music-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="personality-music-description">RU</button>
-              </div>
-              <div id="personality-music-description" class="case-description" aria-live="polite"><p lang="en">An event poster centered on a fine line drawing of a building.</p><p lang="ru" hidden>Афиша, построенная вокруг тонкого линейного рисунка здания.</p></div>
-            </div>
-            <div class="case-media image-grid"><img data-src="./media/v5/personality-1-720.webp" data-srcset="./media/v5/personality-1-720.webp 720w, ./media/v5/personality-1-1440.webp 1440w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Personality Music event poster" width="720" height="405"></div>
-          </div>
-          </div></div>
-        </article>
-          <article id="martini" class="work-item">
-          <a class="case-trigger" href="#martini" aria-controls="martini-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/martini-1-176.webp" srcset="./media/v5/martini-1-176.webp 176w, ./media/v5/martini-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Posters</span><h3>Martini</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="martini-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="martini-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="martini-description">RU</button>
-              </div>
-              <div id="martini-description" class="case-description" aria-live="polite"><p lang="en">Two posters for Martini Asti and Martini Picnic.</p><p lang="ru" hidden>Две афиши для Martini Asti и Martini Picnic.</p></div>
-            </div>
-            <div class="case-media image-grid"><img data-src="./media/v5/martini-1-720.webp" data-srcset="./media/v5/martini-1-720.webp 720w, ./media/v5/martini-1-1600.webp 1600w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Martini Asti poster" width="720" height="405"><img data-src="./media/v5/martini-2-720.webp" data-srcset="./media/v5/martini-2-720.webp 720w, ./media/v5/martini-2-1600.webp 1600w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Martini Picnic poster" width="720" height="1018"></div>
-          </div>
-          </div></div>
-        </article>
-          </div>
-        </div>
-        <div id="work-independent" class="collection-panel" data-collection-panel="independent" hidden>
-          <div class="work-list">
-          <article id="cover-music" class="work-item">
-          <a class="case-trigger" href="#cover-music" aria-controls="cover-music-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/covers-1-176.webp" srcset="./media/v5/covers-1-176.webp 176w, ./media/v5/covers-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="176"><img src="./media/v5/covers-2-176.webp" srcset="./media/v5/covers-2-176.webp 176w, ./media/v5/covers-2-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="176"><img src="./media/v5/covers-3-176.webp" srcset="./media/v5/covers-3-176.webp 176w, ./media/v5/covers-3-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="176"><b>✳</b><i>+</i><em>×</em></span>
-            <span class="discipline">Cover art</span><h3>Music covers</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="cover-music-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="cover-music-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="cover-music-description">RU</button>
-              </div>
-              <div id="cover-music-description" class="case-description" aria-live="polite"><p lang="en">Three covers built with layered imagery, exposed edges and fragments of type.</p><p lang="ru" hidden>Три обложки со слоями изображений, открытыми краями коллажа и фрагментами текста.</p></div>
-            </div>
-            <div class="case-media image-grid covers-study"><img data-src="./media/v5/covers-1-720.webp" data-srcset="./media/v5/covers-1-720.webp 720w, ./media/v5/covers-1-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="White and black collage" width="720" height="720"><img data-src="./media/v5/covers-2-720.webp" data-srcset="./media/v5/covers-2-720.webp 720w, ./media/v5/covers-2-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Field and figure collage" width="720" height="720"><img data-src="./media/v5/covers-3-720.webp" data-srcset="./media/v5/covers-3-720.webp 720w, ./media/v5/covers-3-900.webp 900w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Red character collage" width="720" height="720"><div class="covers-impression" aria-hidden="true"><span>✳<sup>+</sup>×</span><i>✳</i></div></div>
-          </div>
-          </div></div>
-        </article>
-          <article id="podshar" class="work-item">
-          <a class="case-trigger" href="#podshar" aria-controls="podshar-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/podshar-1-176.webp" srcset="./media/v5/podshar-1-176.webp 176w, ./media/v5/podshar-1-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="88"></span>
-            <span class="discipline">Graphics</span><h3>Podshar</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="podshar-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="podshar-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="podshar-description">RU</button>
-              </div>
-              <div id="podshar-description" class="case-description" aria-live="polite"><p lang="en">Graphics for track reviews, with two poster treatments and a standalone mark.</p><p lang="ru" hidden>Графика для разборов треков: две версии афиши и отдельный знак.</p></div>
-            </div>
-            <div class="case-media image-grid"><img data-src="./media/v5/podshar-1-720.webp" data-srcset="./media/v5/podshar-1-720.webp 720w, ./media/v5/podshar-1-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Track review poster" width="720" height="360"><img data-src="./media/v5/podshar-2-720.webp" data-srcset="./media/v5/podshar-2-720.webp 720w, ./media/v5/podshar-2-1280.webp 1280w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Alternate track review poster" width="720" height="360"><img data-src="./media/v5/podshar-3-720.webp" data-srcset="./media/v5/podshar-3-720.webp 720w, ./media/v5/podshar-3-1279.webp 1279w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Standalone black and white mark" width="720" height="721"></div>
-          </div>
-          </div></div>
-        </article>
-          <article id="field-notes" class="work-item">
-          <a class="case-trigger" href="#field-notes" aria-controls="field-notes-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/photo-3-176.webp" srcset="./media/v5/photo-3-176.webp 176w, ./media/v5/photo-3-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="99"></span>
-            <span class="discipline">Photography / Graphics</span><h3>Field notes</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="field-notes-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="field-notes-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="field-notes-description">RU</button>
-              </div>
-              <div id="field-notes-description" class="case-description" aria-live="polite"><p lang="en">Ten photographs, from autumn textures and portraits to the night sky. Some carry marks, tracing lines and fragments of signal.</p><p lang="ru" hidden>Десять фотографий: осенние детали, портреты и ночное небо. На части кадров есть метки, линии и обрывки сигнала.</p></div>
-            </div>
-            <div class="case-media photo-grid">
-              <figure class="field-feature"><img data-src="./media/v5/photo-3-720.webp" data-srcset="./media/v5/photo-3-720.webp 720w, ./media/v5/photo-3-1440.webp 1440w, ./media/v5/photo-3-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A flower crossed by a waveform" width="720" height="405"><figcaption>03 / Weak signal</figcaption></figure>
-              <details class="field-ascii"><summary>View the flower in ASCII</summary><div class="field-reproduction"><div class="field-sample"><img src="./media/field-pixel.png" width="46" height="26" alt="Pixel study of the same flower" loading="lazy"><small aria-hidden="true">01 / + [03]</small></div><pre aria-label="ASCII rendering of the white flowers">                       .,,
-
-
-                                  .,;;::,::,
-                                 ;=++:;++,:,
-
-
-                        .
-                  .+o;;#o=;
-                ;*x*%xo; +:
-                .=o;=+,;o+;...+=,        ....,.,,,...
-                   .o.:%x...,;.:;             ..
-                   .;;+=xx=+;
-                   .xxxoxx*+;,
-                :**o+#o**o;                    .
-     ..         .+x=,:;;;:          .   ..
-                                                   ..
-
-                           .</pre></div></details><figure><img data-src="./media/v5/photo-1-720.webp" data-srcset="./media/v5/photo-1-720.webp 720w, ./media/v5/photo-1-1440.webp 1440w, ./media/v5/photo-1-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Dry plants with fine tracking boxes" width="720" height="405"><figcaption>01</figcaption></figure><figure><img data-src="./media/v5/photo-2-720.webp" data-srcset="./media/v5/photo-2-720.webp 720w, ./media/v5/photo-2-1440.webp 1440w, ./media/v5/photo-2-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Autumn branches with a field of white squares" width="720" height="405"><figcaption>02</figcaption></figure><figure><img data-src="./media/v5/photo-4-720.webp" data-srcset="./media/v5/photo-4-720.webp 720w, ./media/v5/photo-4-1440.webp 1440w, ./media/v5/photo-4-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Trees with sharp blocks of color" width="720" height="405"><figcaption>04</figcaption></figure><figure><img data-src="./media/v5/photo-5-720.webp" data-srcset="./media/v5/photo-5-720.webp 720w, ./media/v5/photo-5-1440.webp 1440w, ./media/v5/photo-5-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A solar panel against the sky" width="720" height="405"><figcaption>05</figcaption></figure><figure><img data-src="./media/v5/photo-6-720.webp" data-srcset="./media/v5/photo-6-720.webp 720w, ./media/v5/photo-6-1440.webp 1440w, ./media/v5/photo-6-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A figure in a field with a line of signal" width="720" height="480"><figcaption>06</figcaption></figure><figure><img data-src="./media/v5/photo-7-720.webp" data-srcset="./media/v5/photo-7-720.webp 720w, ./media/v5/photo-7-1440.webp 1440w, ./media/v5/photo-7-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A field with utility poles" width="720" height="405"><figcaption>07</figcaption></figure><figure><img data-src="./media/v5/photo-8-720.webp" data-srcset="./media/v5/photo-8-720.webp 720w, ./media/v5/photo-8-1440.webp 1440w, ./media/v5/photo-8-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A figure seated among grasses" width="720" height="480"><figcaption>08</figcaption></figure><figure><img data-src="./media/v5/photo-9-720.webp" data-srcset="./media/v5/photo-9-720.webp 720w, ./media/v5/photo-9-1440.webp 1440w, ./media/v5/photo-9-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="Clouds over a field of stars" width="720" height="480"><figcaption>09</figcaption></figure><figure><img data-src="./media/v5/photo-10-720.webp" data-srcset="./media/v5/photo-10-720.webp 720w, ./media/v5/photo-10-1440.webp 1440w, ./media/v5/photo-10-2200.webp 2200w" sizes="auto, (max-width: 620px) 88vw, 56vw" loading="lazy" decoding="async" alt="A second exposure of the night sky" width="720" height="480"><figcaption>10</figcaption></figure></div>
-          </div>
-          </div></div>
-        </article>
-          <article id="qquali" class="work-item">
-          <a class="case-trigger" href="#qquali" aria-controls="qquali-panel">
-            <span class="case-preview" aria-hidden="true"><img src="./media/v5/qquali-176.webp" srcset="./media/v5/qquali-176.webp 176w, ./media/v5/qquali-320.webp 320w" sizes="(max-width: 620px) 72px, 142px" alt="" loading="lazy" width="176" height="132"></span>
-            <span class="discipline">3D / Animation</span><h3>qquali / Metall</h3><span class="case-plus" aria-hidden="true"></span>
-          </a>
-          <div class="case-panel" id="qquali-panel"><div class="case-clip">
-          <div class="project">
-            <div class="case-copy">
-              <div class="case-language" role="group" aria-label="Description language" hidden>
-                <button type="button" data-language="en" aria-pressed="true" aria-controls="qquali-description">EN</button>
-                <button type="button" data-language="ru" aria-pressed="false" aria-controls="qquali-description">RU</button>
-              </div>
-              <div id="qquali-description" class="case-description" aria-live="polite"><p lang="en">I made the 3D and animation in Blender for my friend qquali’s music snippet.</p><p lang="ru" hidden>Для сниппета моего друга qquali я сделал 3D и анимацию в Blender.</p></div>
-            </div>
-            <figure class="case-media "><video playsinline controls preload="none" data-poster="./media/v5/qquali-720.webp" data-poster-large="./media/v5/qquali-1280.webp" data-compact="./media/v5/qquali-960.mp4" data-src="./media/v5/qquali.mp4" aria-label="Metall music snippet"></video><figcaption class="player-links"><span class="player-state" role="status"></span><a href="./media/v5/qquali.mp4" download>Save MP4 ↓</a></figcaption></figure>
-          </div>
-          </div></div>
-        </article>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section id="products" class="chapters products" aria-labelledby="products-title">
-      <div class="work-intro"><h2 id="products-title"><span data-morph>Digital</span> <em>products.</em></h2></div>
-      <a id="slub" class="product-row" href="./products/slub/" data-slub-link>
-        <span class="product-mark" data-slub-sign>Slub</span>
-        <span class="product-detail">
-          <span class="loop-study" aria-hidden="true"><span></span></span>
-          <span class="loop-caption">Loop study</span>
-          <span class="product-copy">Play with samples, slices and loops.</span>
-        </span>
-        <span class="product-arrow" aria-hidden="true">↗</span>
-      </a>
-    </section>
-    <section id="contact" class="contact chapters" aria-labelledby="contact-title">
-      <div class="contact-print">
-        <div class="folio-line"><span>Correspondence</span><span>Sound + image</span></div>
-        <h2 id="contact-title" aria-label="Get in touch."><span data-morph>Get in</span><br><em>touch<span class="spot-ink contact-dot">.</span></em></h2>
-        <div class="local-copy contact-note">
-          <div id="contact-intro-copy" class="case-description" aria-live="polite">
-            <div lang="en"><p>For music, motion<br>and collaborations.</p></div>
-            <div lang="ru" hidden><p>Для музыки, моушна<br>и совместных проектов.</p></div>
-          </div>
-          <div class="case-language" role="group" aria-label="Description language" hidden>
-            <button type="button" data-language="en" aria-pressed="true" aria-controls="contact-intro-copy">EN</button>
-            <button type="button" data-language="ru" aria-pressed="false" aria-controls="contact-intro-copy">RU</button>
-          </div>
-        </div>
-      </div>
-      <ul class="contact-list">
-        <li>
-          <a class="contact-link" href="https://t.me/axupa3" target="_blank" rel="noopener">
-            <span class="contact-face"><span class="contact-name">Telegram</span><span class="contact-arrow" aria-hidden="true">↗</span></span>
-            <span class="contact-face contact-sweep" aria-hidden="true"><span class="contact-name">Telegram</span><span class="contact-arrow">↗</span></span>
-          </a>
-        </li>
-        <li>Instagram</li>
-        <li>TikTok</li>
-        <li>Email</li>
-        <li class="secondary-contact">Boosty</li>
-      </ul>
-      <footer><a class="action" href="#index">Back to index ↑</a></footer>
+      <footer class="contact-end mono"><span>akhiro, 2026</span><span class="contact-clock" aria-hidden="true"></span><a href="#top"><span data-i18n="contact.top">back to top</span> ↑</a></footer>
     </section>
   </main>
+
+  <div id="case" class="sheet" role="dialog" aria-modal="true" hidden></div>
 </body>
 </html>

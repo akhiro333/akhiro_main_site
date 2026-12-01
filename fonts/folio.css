@@ -1,0 +1,22 @@
+/* One drawing for Latin and Cyrillic: grotesk, italic serif, pixel mono. */
+@font-face {
+  font-family: "Folio Sans";
+  src: url("./inter-tight/InterTight-VF.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Folio Serif";
+  src: url("./playfair-display/PlayfairDisplay-Italic-VF.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Folio Mono";
+  src: url("./departure-mono/DepartureMono-1.500.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

@@ -55,7 +55,7 @@ function staff(ctx,w,h,time,ink,accent) {
     }
     if (stage===2) {
       const spread=(u-2.40)/.28;
-      ctx.font = `${gap*.72}px Commit, monospace`;
+      ctx.font = `${gap*.72}px "Folio Mono", monospace`;
       ctx.globalAlpha = Math.sin((1-spread)*Math.PI*.58)*.93;
       for(let j=0;j<4;j++){
         ctx.fillStyle=j===2 ? accent : ink;

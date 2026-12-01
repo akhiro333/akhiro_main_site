@@ -14,7 +14,7 @@ export function atmosphere(enabled) {
   if (!ctx) return;
   const root = document.documentElement;
   const main = document.querySelector('main');
-  const text = 'h1 .line, main h2, main h3, .intro p, .about-copy p, .chapter-copy p, .case-description p, .contact-list li, .product-title, .product-copy';
+  const text = '.hero-line, .hero-facts, main h2, .row-name, .about-bio, .about-more, .sec-note, .services li, .fact, .status-task, .tile-cap, .tile-text, .hero-foot p';
   const range = document.createRange();
   const atlas = document.createElement('canvas');
   const brush = atlas.getContext('2d');
@@ -33,7 +33,7 @@ export function atmosphere(enabled) {
     atlas.height = tile;
     brush.textBaseline = 'middle';
     brush.textAlign = 'center';
-    brush.font = '530 '+9*dpi+'px Commit, monospace';
+    brush.font = '530 '+9*dpi+'px "Folio Mono", monospace';
     brush.fillStyle = ink;
     glyphs.forEach((symbol,i)=>brush.fillText(symbol,(i+.5)*tile,tile*.5+(i===0 ? .7*dpi : 0)));
     raster?.(ink);
@@ -191,7 +191,7 @@ export function atmosphere(enabled) {
       if(y < -radius || y > innerHeight+radius || x < -radius || x > innerWidth+radius)continue;
       const glyph=energy>.68+.22*cell.fast ? 2 : energy>.30+.16*cell.fast ? 1 : 0;
       const presence=smooth((energy-.075)/.72);
-      const alpha=smooth((energy-.064)/.13)*(dark ? .28+.48*presence : .17+.35*presence)*shade(x,y);
+      const alpha=smooth((energy-.064)/.13)*(dark ? .32+.5*presence : .24+.46*presence)*shade(x,y);
       ctx.globalAlpha=alpha;
       ctx.drawImage(atlas,glyph*tile,0,tile,tile,x-radius,y-radius,grid.brushSize,grid.brushSize);
       x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y);
