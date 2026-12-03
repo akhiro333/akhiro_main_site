@@ -2,7 +2,7 @@
 // A framed panel over the enlarged still, a grid laid across it, the title along the bottom edge,
 // then the player, frames from the film and the next case.
 
-import { works } from './data/works.js?v=30';
+import { works } from './data/works.js?v=32';
 
 const el = (tag, cls, text) => {
   const node = document.createElement(tag);
@@ -181,11 +181,15 @@ export function caseSheet({ root, lang, t, motionOn }) {
     root.dataset.side = work.side;
 
     const top = el('header', 'case-top mono');
-    const back = el('a', 'case-back', '← ' + t('case.back'));
+    const back = el('a', 'case-back');
+    back.dataset.scramble = '';
+    back.append('← ', el('span', '', t('case.back')));
     back.href = work.side === 'a' ? '#work' : '#b-side';
     back.dataset.close = '';
-    const count = el('span', 'case-count', `${work.side}${String(index + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`);
-    const close = el('a', 'case-x', '×');
+    const count = el('span', 'case-count');
+    count.append(el('b', '', String(index + 1).padStart(2, '0')), `${work.side}-side / ${String(list.length).padStart(2, '0')}`);
+    const close = el('a', 'case-x');
+    close.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 3l14 14M17 3 3 17" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
     close.href = back.href;
     close.dataset.close = '';
     close.setAttribute('aria-label', t('case.close'));
@@ -216,7 +220,10 @@ export function caseSheet({ root, lang, t, motionOn }) {
     const title = el('h1', 'case-title', work.title[L]);
     title.id = 'case-title';
     frame.append(meta, text, still, title);
-    head.append(backdrop, grid, frame);
+    // The case number, outlined, large, over the enlarged still.
+    const no = el('span', 'case-no', String(index + 1).padStart(2, '0'));
+    no.setAttribute('aria-hidden', 'true');
+    head.append(backdrop, grid, no, frame);
 
     const body = el('section', 'case-body');
     if (work.media.type === 'video') player(work, body);

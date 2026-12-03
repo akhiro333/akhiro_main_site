@@ -1,305 +1,233 @@
-const step = 8;
-const lookback = 14;
-const cadence = 16;
-const grid = { x:9, y:10, brushSize:14 };
-const glyphs = ['−','>','o'];
+// The cursor trail: a ribbon of mono glyphs ( − > o ) laid down on a page-anchored grid.
+// The cursor does not draw it. A point on a spring chases the cursor and draws instead,
+// so every turn comes out as a curve and a stop ends with a small follow-through.
+// The ribbon swells in just behind the point, stays where it was laid and dries from the tail.
 
-const clamp = n => Math.min(1,Math.max(0,n));
-const smooth = n => clamp(n)**2*(3-2*clamp(n));
-const mix = (a,b,t) => a+(b-a)*t;
+const GRID = { x: 9, y: 10, brush: 14 };
+const GLYPHS = ['−', '>', 'o'];
+const SPRING = { omega: 13.5, zeta: .58 };   // rad/s and damping ratio: slightly underdamped
+const STEP = 4;                              // ms, fixed simulation step
+const RISE = 85, HOLD = 240, FADE = 1150;    // ms: swell in, stay, dry out
+
+const clamp = n => Math.min(1, Math.max(0, n));
+const smooth = n => clamp(n) ** 2 * (3 - 2 * clamp(n));
+const mix = (a, b, t) => a + (b - a) * t;
 
 export function atmosphere(enabled) {
   const canvas = document.querySelector('.trail');
   const ctx = canvas?.getContext('2d');
   if (!ctx) return;
   const root = document.documentElement;
-  const main = document.querySelector('main');
-  const text = '.hero-line, .hero-facts, main h2, .row-name, .about-bio, .about-more, .sec-note, .services li, .fact, .status-task, .tile-cap, .tile-text, .hero-foot p';
+  const main = document.querySelector('main') || document.body;
+  const textSelector = 'h1, h2, h3, p, li, dt, dd, figcaption, .row-name, .row-kind, .link-name, .tile-cap';
   const range = document.createRange();
   const atlas = document.createElement('canvas');
   const brush = atlas.getContext('2d');
   const cells = new Map();
-  const input = [];
-  const raster = prepareRaster();
-  let tile, ink, dark, previousBounds, zones = [];
-  let lead, head, stamp, quietAt = -Infinity, resumedAt = -Infinity, speed = 0, nextStep = 0, scheduled = 0, dirty = true;
+  let tile = 0, dark = false, bounds, lines = [], tones = [], dirty = true, frame = 0;
+  let target, point, vel = { x: 0, y: 0 }, stamp, arc = 0, lastInput = -Infinity, clock = 0;
 
+  // Three rows of glyphs: the theme ink, white (for black blocks) and black (for the pink block).
   function palette() {
-    ink = getComputedStyle(root).getPropertyValue('--ink').trim();
+    const ink = getComputedStyle(root).getPropertyValue('--ink').trim() || '#000';
     dark = root.dataset.theme === 'dark';
-    const dpi = Math.min(devicePixelRatio || 1,2);
-    tile = Math.ceil(grid.brushSize*dpi);
-    atlas.width = tile*glyphs.length;
-    atlas.height = tile;
+    const dpi = Math.min(devicePixelRatio || 1, 2);
+    tile = Math.ceil(GRID.brush * dpi);
+    atlas.width = tile * GLYPHS.length;
+    atlas.height = tile * 3;
     brush.textBaseline = 'middle';
     brush.textAlign = 'center';
-    brush.font = '530 '+9*dpi+'px "Folio Mono", monospace';
-    brush.fillStyle = ink;
-    glyphs.forEach((symbol,i)=>brush.fillText(symbol,(i+.5)*tile,tile*.5+(i===0 ? .7*dpi : 0)));
-    raster?.(ink);
+    brush.font = `530 ${9 * dpi}px "Folio Mono", monospace`;
+    [ink, '#fff', '#000'].forEach((colour, row) => {
+      brush.fillStyle = colour;
+      GLYPHS.forEach((glyph, i) => brush.fillText(glyph, (i + .5) * tile, (row + .5) * tile + (i === 0 ? .7 * dpi : 0)));
+    });
     schedule();
   }
 
   function resize() {
-    const dpi = Math.min(devicePixelRatio || 1,2);
-    canvas.width = Math.round(innerWidth*dpi);
-    canvas.height = Math.round(innerHeight*dpi);
-    canvas.style.width = innerWidth+'px';
-    canvas.style.height = innerHeight+'px';
-    ctx.setTransform(dpi,0,0,dpi,0,0);
-    previousBounds = undefined;
-    cells.clear();
-    clearInput();
+    const dpi = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(innerWidth * dpi);
+    canvas.height = Math.round(innerHeight * dpi);
+    canvas.style.width = innerWidth + 'px';
+    canvas.style.height = innerHeight + 'px';
+    ctx.setTransform(dpi, 0, 0, dpi, 0, 0);
+    bounds = undefined;
+    dirty = true;
     palette();
   }
 
+  // Lines of text near the viewport (the ribbon thins out over them) and blocks with their own tone.
   function measure() {
-    zones = [];
-    for (const node of main.querySelectorAll(text)) {
-      const bounds = node.getBoundingClientRect();
-      if (bounds.height===0 || bounds.bottom < -45 || bounds.top>innerHeight+45 || node.closest('[hidden], [inert]')) continue;
+    lines = [];
+    tones = [];
+    const sy = scrollY, sx = scrollX;
+    for (const node of main.querySelectorAll('[data-trail]')) {
+      const b = node.getBoundingClientRect();
+      if (b.bottom < -200 || b.top > innerHeight + 200) continue;
+      tones.push({ left: b.left + sx, right: b.right + sx, top: b.top + sy, bottom: b.bottom + sy, row: node.dataset.trail === 'white' ? 1 : 2 });
+    }
+    for (const node of main.querySelectorAll(textSelector)) {
+      const b = node.getBoundingClientRect();
+      if (!b.height || b.bottom < -60 || b.top > innerHeight + 60 || node.closest('[hidden], [inert], [aria-hidden="true"]')) continue;
+      if (node.querySelector('p, li, h1, h2, h3')) continue;
       range.selectNodeContents(node);
-      const lines = [];
-      for (const rect of range.getClientRects()) {
-        if (!rect.width || !rect.height) continue;
-        const limit = Math.min(27,rect.height*.44);
-        const existing = lines.find(line=>Math.abs(line.mid-(rect.top+rect.height/2))<limit);
-        const ascender = rect.height*.14;
-        const descender = rect.height*.125;
-        if (existing) {
-          existing.left = Math.min(existing.left,rect.left);
-          existing.right = Math.max(existing.right,rect.right);
-          existing.top = Math.min(existing.top,rect.top+ascender);
-          existing.bottom = Math.max(existing.bottom,rect.bottom-descender);
-        } else lines.push({left:rect.left,right:rect.right,top:rect.top+ascender,bottom:rect.bottom-descender,mid:rect.top+rect.height/2});
+      for (const r of range.getClientRects()) {
+        if (r.width < 2 || r.height < 2) continue;
+        lines.push({ left: r.left + sx, right: r.right + sx, top: r.top + sy + r.height * .14, bottom: r.bottom + sy - r.height * .12 });
       }
-      lines.sort((a,b)=>a.top-b.top);
-      for (let i=1;i<lines.length;i++) {
-        const above=lines[i-1], below=lines[i];
-        const gap=below.top-above.bottom;
-        if (gap>0 && gap<27 && Math.min(above.right,below.right)>Math.max(above.left,below.left)) {
-          above.bottom+=gap/2;
-          below.top-=gap/2;
-        }
-      }
-      zones.push(...lines);
     }
-    dirty=false;
+    dirty = false;
   }
 
-  function shade(x,y) {
+  function shade(x, y) {
     let lower = 0;
-    for (const line of zones) {
-      const dx=Math.max(0,line.left-x,x-line.right);
-      const dy=Math.max(0,line.top-y,y-line.bottom);
-      if(dx>=48 || dy>=48)continue;
-      const distance=Math.hypot(dx,dy);
-      lower=Math.max(lower,1-smooth((distance-2)/46));
+    for (const line of lines) {
+      const dx = Math.max(0, line.left - x, x - line.right);
+      const dy = Math.max(0, line.top - y, y - line.bottom);
+      if (dx >= 40 || dy >= 40) continue;
+      lower = Math.max(lower, 1 - smooth((Math.hypot(dx, dy) - 2) / 38));
+      if (lower > .98) break;
     }
-    return 1-lower*.86;
+    return 1 - lower * .8;
   }
 
-  function sample(t) {
-    const index=input.findIndex(point=>point.t>=t);
-    if (index<=0) return index===0 ? input[0] : input.at(-1);
-    const a=input[index-1], b=input[index];
-    const u=clamp((t-a.t)/(b.t-a.t));
-    return {x:mix(a.x,b.x,u),y:mix(a.y,b.y,u)};
+  function tone(x, y) {
+    for (const z of tones) if (x >= z.left && x <= z.right && y >= z.top && y <= z.bottom) return z.row;
+    return 0;
   }
 
-  function value(cell,t) {
-    const age=t-cell.start;
-    if(age<=0)return 0;
-    const arrival=smooth(age/cell.rise);
-    const drying=1-smooth((age-cell.hold)/(cell.life-cell.hold));
-    return cell.energy*arrival*drying;
-  }
-
-  function imprint(x,y,t,dx,dy,restart) {
-    const heading=Math.hypot(dx,dy) || 1;
-    const u=dx/heading,v=dy/heading;
-    const fast=smooth((speed-160)/570);
-    const width=mix(23,19,fast),length=mix(22,14,fast);
-    const col=Math.round(x/grid.x),row=Math.round(y/grid.y);
-    for(let j=-3;j<=3;j++)for(let i=-3;i<=3;i++) {
-      const px=(col+i)*grid.x,py=(row+j)*grid.y;
-      const xx=px-x,yy=py-y;
-      const d=Math.hypot((xx*u+yy*v)/length,(yy*u-xx*v)/width);
-      if(d>=1)continue;
-      const key=(row+j)*131072+col+i;
-      const grain=Math.sin(key*3.714)*.5+.5;
-      const patch=Math.sin((col+i)*.79+Math.cos((row+j)*.41)*2.5)*.5+.5;
-      if(grain<.09+fast*.085+d*.07)continue;
-      const energy=(1-d**1.75)*(.64+.29*patch+.22*grain)*(1-fast*.21);
-      if(energy<.16)continue;
-      const old=cells.get(key);
-      if(old && Math.max(value(old,t),t-old.start<old.rise?old.energy:0)>energy*.84)continue;
-      const start=t+grain*mix(26,5,restart);
-      const rise=(mix(88,35,fast)+grain*22)*mix(1,.29,restart);
-      const hold=70+125*patch+(1-fast)*65;
-      const life=540+415*patch+165*grain+265*energy;
-      cells.set(key,{x:px,y:py,energy,start,rise,hold,life,fast});
+  // One dab of the ribbon. Crossing an older stroke adds to it.
+  function deposit(x, y, radius, strength, now) {
+    const col = Math.round(x / GRID.x), row = Math.round(y / GRID.y);
+    const reachX = Math.ceil(radius / GRID.x), reachY = Math.ceil(radius / GRID.y);
+    for (let j = -reachY; j <= reachY; j++) for (let i = -reachX; i <= reachX; i++) {
+      const cx = (col + i) * GRID.x, cy = (row + j) * GRID.y;
+      const d = Math.hypot(cx - x, cy - y) / radius;
+      if (d >= 1) continue;
+      const key = (row + j) * 131072 + col + i;
+      const grain = Math.sin(key * 12.9898) * 43758.5453;
+      const noise = grain - Math.floor(grain);
+      const energy = (1 - d * d) ** 1.4 * strength * (.82 + .3 * noise);
+      if (energy < .1 + noise * .13) continue;
+      const cell = cells.get(key);
+      if (cell) {
+        const left = envelope(cell, now);
+        cell.peak = Math.min(1.25, Math.max(left, energy) + Math.min(left, energy) * .3);
+        cell.at = now;
+      } else cells.set(key, { x: cx, y: cy, peak: energy, at: now, e: 0, hold: HOLD * (.7 + .6 * noise), row: tone(cx, cy) });
     }
   }
 
-  function evolve(now) {
-    if (!input.length || now-input.at(-1).t>300) return false;
-    nextStep=Math.max(nextStep,now-124);
-    while(nextStep<=now) {
-      const delayed=sample(nextStep-lookback);
-      const current=sample(nextStep),prior=sample(nextStep-16);
-      const inputSpeed=Math.hypot(current.x-prior.x,current.y-prior.y)*62.5;
-      if(inputSpeed<130){
-        const earlier=sample(nextStep-72);
-        if(Math.hypot(current.x-earlier.x,current.y-earlier.y)<9)quietAt=nextStep;
+  const envelope = (cell, now) => cell.peak * (1 - smooth((now - cell.at - cell.hold) / FADE));
+
+  function simulate(now) {
+    if (!target) return false;
+    if (!point) { point = { ...target }; vel = { x: 0, y: 0 }; stamp = { ...target }; clock = now; }
+    clock = Math.max(clock, now - 80);
+    const dt = STEP / 1000, { omega, zeta } = SPRING;
+    while (clock <= now) {
+      vel.x += (omega * omega * (target.x - point.x) - 2 * zeta * omega * vel.x) * dt;
+      vel.y += (omega * omega * (target.y - point.y) - 2 * zeta * omega * vel.y) * dt;
+      point.x += vel.x * dt;
+      point.y += vel.y * dt;
+      const moved = Math.hypot(point.x - stamp.x, point.y - stamp.y);
+      if (moved >= 2.6) {
+        arc += moved;
+        const fast = smooth((Math.hypot(vel.x, vel.y) - 220) / 1100);
+        const radius = mix(27, 15, fast) * (1 + .11 * Math.sin(arc / 44));
+        deposit(point.x, point.y, radius, mix(1, .8, fast), clock);
+        stamp.x = point.x; stamp.y = point.y;
       }
-      if(inputSpeed>240 && nextStep-quietAt<155 && nextStep-resumedAt>400)resumedAt=nextStep;
-      const startWindow=1-smooth((nextStep-resumedAt-145)/250);
-      const restart=startWindow*smooth((inputSpeed-85)/215);
-      const pointer={x:mix(delayed.x,current.x,restart),y:mix(delayed.y,current.y,restart)};
-      lead ||= {...pointer};
-      head ||= {...pointer};
-      stamp ||= {...pointer,t:nextStep};
-      // Two damped stages carry the gesture through a turn without overshooting the pointer.
-      const pace=smooth((Math.hypot(pointer.x-head.x,pointer.y-head.y)-14)/55);
-      const pull=mix(mix(.31,.44,pace),.89,restart),follow=mix(mix(.25,.33,pace),.74,restart);
-      lead.x=mix(lead.x,pointer.x,pull); lead.y=mix(lead.y,pointer.y,pull);
-      const dx=(lead.x-head.x)*follow,dy=(lead.y-head.y)*follow;
-      head.x+=dx; head.y+=dy;
-      speed=mix(speed,Math.hypot(dx,dy)/step*1000,.21);
-      const distance=Math.hypot(head.x-stamp.x,head.y-stamp.y);
-      if(nextStep-stamp.t>=cadence && distance>1.7) {
-        imprint(head.x,head.y,nextStep,head.x-stamp.x,head.y-stamp.y,restart);
-        stamp={...head,t:nextStep};
-      }
-      nextStep+=step;
+      clock += STEP;
     }
-    while(input.length>2 && input[1].t<now-148)input.shift();
-    return true;
+    const resting = Math.hypot(target.x - point.x, target.y - point.y) < .4 && Math.hypot(vel.x, vel.y) < 4;
+    if (resting && now - lastInput > 400) target = point = undefined;
+    return !resting;
   }
 
+  let previous = 0;
   function draw(now) {
-    if(previousBounds)ctx.clearRect(...previousBounds);
-    previousBounds=undefined;
-    let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
-    const radius=grid.brushSize/2;
-    for(const [key,cell] of cells) {
-      const energy=value(cell,now);
-      if(now>cell.start+cell.life){cells.delete(key);continue;}
-      if(energy<.075)continue;
-      const x=cell.x-scrollX,y=cell.y-scrollY;
-      if(y < -radius || y > innerHeight+radius || x < -radius || x > innerWidth+radius)continue;
-      const glyph=energy>.68+.22*cell.fast ? 2 : energy>.30+.16*cell.fast ? 1 : 0;
-      const presence=smooth((energy-.075)/.72);
-      const alpha=smooth((energy-.064)/.13)*(dark ? .32+.5*presence : .24+.46*presence)*shade(x,y);
-      ctx.globalAlpha=alpha;
-      ctx.drawImage(atlas,glyph*tile,0,tile,tile,x-radius,y-radius,grid.brushSize,grid.brushSize);
-      x1=Math.min(x1,x);x2=Math.max(x2,x);y1=Math.min(y1,y);y2=Math.max(y2,y);
+    const dt = Math.min(64, now - previous || 16);
+    previous = now;
+    if (bounds) ctx.clearRect(...bounds);
+    bounds = undefined;
+    const rise = 1 - Math.exp(-dt / RISE), radius = GRID.brush / 2, sx = scrollX, sy = scrollY;
+    let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+    for (const [key, cell] of cells) {
+      const goal = envelope(cell, now);
+      if (goal <= 0 && now - cell.at > cell.hold) { cells.delete(key); continue; }
+      cell.e += (goal - cell.e) * (goal > cell.e ? rise : 1);
+      if (cell.e < .1) continue;
+      const x = cell.x - sx, y = cell.y - sy;
+      if (y < -radius || y > innerHeight + radius || x < -radius || x > innerWidth + radius) continue;
+      const glyph = cell.e > .64 ? 2 : cell.e > .34 ? 1 : 0;
+      const presence = smooth((cell.e - .1) / .7);
+      const onInk = cell.row === 1 || (cell.row === 0 && dark);
+      ctx.globalAlpha = smooth((cell.e - .09) / .12) * (onInk ? .34 + .5 * presence : .26 + .5 * presence) * shade(cell.x, cell.y);
+      ctx.drawImage(atlas, glyph * tile, cell.row * tile, tile, tile, x - radius, y - radius, GRID.brush, GRID.brush);
+      if (x < x1) x1 = x; if (x > x2) x2 = x; if (y < y1) y1 = y; if (y > y2) y2 = y;
     }
-    ctx.globalAlpha=1;
-    if(x1!==Infinity)previousBounds=[x1-radius-2,y1-radius-2,x2-x1+radius*2+4,y2-y1+radius*2+4];
+    ctx.globalAlpha = 1;
+    if (x1 !== Infinity) bounds = [x1 - radius - 2, y1 - radius - 2, x2 - x1 + radius * 2 + 4, y2 - y1 + radius * 2 + 4];
   }
 
   function tick(now) {
-    scheduled=0;
-    if(!enabled()||document.hidden)return;
-    if(dirty)measure();
-    const moving=evolve(now);
+    frame = 0;
+    if (!enabled() || document.hidden) return;
+    if (dirty) measure();
+    const moving = simulate(now);
     draw(now);
-    if(moving||cells.size)schedule();
+    if (moving || cells.size) schedule();
   }
 
   function schedule() {
-    if(!scheduled&&enabled()&&!document.hidden&&(input.length||cells.size||previousBounds))
-      scheduled=requestAnimationFrame(tick);
+    if (!frame && enabled() && !document.hidden && (target || cells.size || bounds)) frame = requestAnimationFrame(tick);
   }
 
-  function clearInput() {
-    input.length=0;
-    lead=head=stamp=undefined;
-    quietAt=resumedAt=-Infinity;
-    speed=0;
-    dirty=true;
+  function aim(x, y) {
+    const now = performance.now();
+    const next = { x: x + scrollX, y: y + scrollY };
+    // After a pause the point starts from the cursor instead of streaking across the page.
+    if (point && now - lastInput > 450 && Math.hypot(next.x - point.x, next.y - point.y) > 160) point = undefined;
+    target = next;
+    lastInput = now;
     schedule();
   }
 
   function track(event) {
-    if(!enabled()||event.target.closest?.('header,.entry,video'))return;
-    if(event.pointerType==='touch')return;
-    const now=performance.now();
-    const coalesced=event.getCoalescedEvents?.();
-    for (const point of coalesced?.length ? coalesced : [event]) {
-      const position={x:point.clientX+scrollX,y:point.clientY+scrollY};
-      const last=input.at(-1);
-      const stampTime=now-point.timeStamp>2000 || point.timeStamp>now+80 ? now : point.timeStamp;
-      const t=Math.max((last?.t ?? -1)+.01,stampTime);
-      if(last && t-last.t>165) {
-        const before={...last,t:t-step};
-        input.splice(0,input.length,before);
-        if(nextStep<before.t)nextStep=before.t;
-        lead=head=stamp=undefined; quietAt=t; resumedAt=-Infinity; speed=0;
-      }
-      if(!input.length)nextStep=t;
-      input.push({...position,t});
-    }
-    schedule();
+    if (!enabled() || event.pointerType === 'touch') return;
+    if (event.target.closest?.('video')) return;
+    aim(event.clientX, event.clientY);
+  }
+  function touch(event) {
+    if (!enabled() || event.touches.length !== 1) return;
+    if (event.type === 'touchstart') point = undefined;
+    aim(event.touches[0].clientX, event.touches[0].clientY);
   }
 
   function changed() {
     palette();
-    if(enabled())return;
-    cancelAnimationFrame(scheduled);
-    scheduled=0;
+    if (enabled()) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
     cells.clear();
-    clearInput();
-    draw(performance.now());
+    target = point = undefined;
+    if (bounds) ctx.clearRect(...bounds);
+    bounds = undefined;
   }
-  const invalidate=()=>{dirty=true; schedule();};
-  window.addEventListener('scroll',clearInput,{passive:true});
-  window.addEventListener('resize',resize);
-  document.addEventListener('pointermove',track,{passive:true});
-  root.addEventListener('pointerleave',clearInput);
-  document.addEventListener('themechange',palette);
-  document.addEventListener('motionchange',changed);
-  document.addEventListener('catalogchange',invalidate);
-  document.addEventListener('visibilitychange',clearInput);
-  new ResizeObserver(invalidate).observe(main);
-  document.fonts.ready.then(()=>{palette();invalidate();});
-  resize();
-}
+  const invalidate = () => { dirty = true; schedule(); };
 
-function prepareRaster() {
-  const target=document.querySelector('[data-pixel]');
-  if(!target)return;
-  const canvas=target.querySelector('canvas');
-  const pen=target.querySelector('.pen-ink');
-  let ready=false, tint;
-  function draw(ink) {
-    tint=ink;
-    if(!ready||!pen.offsetWidth)return;
-    const css=getComputedStyle(pen);
-    const units=34;
-    const size=parseFloat(css.fontSize)/units,pad=4,baseline=units+2;
-    canvas.width=Math.ceil(pen.offsetWidth/size)+pad*2;
-    canvas.height=units+15;
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});
-    ctx.font=`italic 400 ${units}px Instrument, serif`;
-    ctx.letterSpacing=(parseFloat(css.letterSpacing)||0)/size+'px';
-    ctx.fillStyle=ink;
-    ctx.fillText(pen.textContent,pad,baseline);
-    const {data}=ctx.getImageData(0,0,canvas.width,canvas.height);
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)
-      if(data[(y*canvas.width+x)*4+3]>=94)ctx.fillRect(x,y,1,1);
-    canvas.style.width=canvas.width*size+'px';
-    canvas.style.height=canvas.height*size+'px';
-    canvas.style.left=-pad*size+'px';
-    canvas.style.top=target.querySelector('i').offsetTop-baseline*size+'px';
-    target.setAttribute('data-ready','');
-  }
-  document.fonts.load('italic 400 34px Instrument').then(fonts=>{
-    ready=fonts.length>0;
-    if(tint)draw(tint);
-  });
-  return draw;
+  addEventListener('scroll', invalidate, { passive: true });
+  addEventListener('resize', resize);
+  document.addEventListener('pointermove', track, { passive: true });
+  document.addEventListener('touchstart', touch, { passive: true });
+  document.addEventListener('touchmove', touch, { passive: true });
+  document.addEventListener('themechange', palette);
+  document.addEventListener('motionchange', changed);
+  document.addEventListener('langchange', invalidate);
+  document.addEventListener('visibilitychange', schedule);
+  new ResizeObserver(invalidate).observe(main);
+  document.fonts.ready.then(() => { palette(); invalidate(); });
+  resize();
 }

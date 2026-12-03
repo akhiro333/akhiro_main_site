@@ -1,4 +1,4 @@
-// Glowing ASCII pieces, after the reference videos (butterfly.py, bloom3d.py):
+// A glowing ASCII piece, after the reference video (bloom3d.py):
 // a 3D form is splatted into character cells with a depth test, dim cells take a density ramp,
 // bright cells spell a message in reading order, the silhouette gets stroke glyphs,
 // cells that have just switched on flicker through random glyphs and settle,
@@ -22,84 +22,6 @@ const css = ([r, g, b], k = 1) => `rgb(${Math.round(r * k)},${Math.round(g * k)}
 const blendRGB = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 
 /* ---------- models ---------- */
-
-// Butterfly: two wings (upper and lower lobe) with veins, eyespots and a dotted margin,
-// a thin body and curled antennae. Wings flap around the body axis.
-export function butterfly() {
-  const wing = [];
-  const lobes = [
-    { cx: .52, cy: .34, rx: .56, ry: .44, rot: -.42 },
-    { cx: .38, cy: -.36, rx: .38, ry: .33, rot: .5 }
-  ];
-  const inLobe = (u, v, l) => {
-    const c = Math.cos(l.rot), s = Math.sin(l.rot);
-    const x = (u - l.cx) * c + (v - l.cy) * s, y = -(u - l.cx) * s + (v - l.cy) * c;
-    return 1 - Math.hypot(x / l.rx, y / l.ry);
-  };
-  const veins = [.95, .62, .3, -.05, -.42, -.78].map(a => [Math.cos(a), Math.sin(a)]);
-  for (let u = .02; u <= 1.1; u += .0105) for (let v = -.78; v <= .86; v += .0105) {
-    // scalloped edge: the margin breathes a little along the angle from the root
-    const a = Math.atan2(v, u);
-    const scallop = Math.sin(a * 11) * .018;
-    const f = Math.max(inLobe(u, v, lobes[0]), inLobe(u, v, lobes[1])) + scallop;
-    if (f <= 0) continue;
-    let pat = .5 + .18 * Math.sin(u * 7 + v * 5);
-    for (const [vx, vy] of veins) {
-      const along = u * vx + v * vy;
-      if (along < 0) continue;
-      const off = Math.abs(u * vy - v * vx);
-      if (off < .014) pat = Math.max(pat, .95 - along * .2);
-    }
-    const eye = Math.hypot(u - .62, v - .44);
-    if (eye < .13) pat = eye < .05 ? 1 : eye > .1 ? .95 : .22;
-    const spot = Math.hypot(u - .44, v + .42);
-    if (spot < .07) pat = .98;
-    if (f < .1) pat = (Math.round(a * 30) % 2) ? 1 : .25; // dotted margin
-    wing.push(u, v, pat);
-  }
-  const W = new Float32Array(wing);
-
-  return {
-    cycle: 9.6, extent: 1.75, message: 'akhiro sound motion ',
-    splat(phase, put, view) {
-      const flaps = 6;
-      const beat = .5 + .5 * Math.sin(phase * tau * flaps);
-      const phi = mix(.06, .98, Math.pow(beat, 1.5)); // wing angle
-      const yaw = Math.sin(phase * tau) * .3 + view.x * .35;
-      const pitch = -.22 + Math.sin(phase * tau * 2) * .06 + view.y * .2;
-      const roll = Math.sin(phase * tau + 1.2) * .12;
-      const bob = Math.sin(phase * tau * flaps - 1.1) * .045;
-      const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
-      const L = [-.35, .55, .76];
-      const tf = (x, y, z, lum) => {
-        // roll (z), yaw (y), pitch (x)
-        let X = x * cr - y * sr, Y = x * sr + y * cr, Z = z;
-        let X2 = X * cy + Z * sy, Z2 = -X * sy + Z * cy;
-        let Y3 = Y * cp - Z2 * sp, Z3 = Y * sp + Z2 * cp;
-        const f = 3 / (3 - Z3);
-        put(X2 * f, (Y3 + bob) * f, Z3, lum);
-      };
-      for (const side of [-1, 1]) {
-        const c = Math.cos(phi), s = Math.sin(phi);
-        // two-sided lambert on the wing plane
-        const nx = -side * s, nz = c;
-        const shade = .32 + .68 * Math.abs(nx * L[0] + nz * L[2]);
-        for (let i = 0; i < W.length; i += 3) {
-          const u = W[i], v = W[i + 1];
-          tf(side * u * c, v, u * s, W[i + 2] * shade);
-        }
-      }
-      for (let y = -.42; y <= .44; y += .012) {
-        const r = y > .3 ? .05 : .03 + .012 * Math.cos(y * 9);
-        for (let k = 0; k < 6; k++) tf(Math.cos(k) * r, y, Math.sin(k) * r + .02, .9);
-      }
-      for (const side of [-1, 1]) for (let t = 0; t <= 1; t += .02) {
-        const curl = t > .82 ? (t - .82) * 1.4 : 0;
-        tf(side * (.03 + t * .2 + curl * .2), .44 + t * .4 - curl * .25, .04 + t * .06, .85);
-      }
-    }
-  };
-}
 
 // Flower: an outer and inner ring of cupped petals that open, hold and close again,
 // a pistil cluster and a stem, seen almost face-on. One full turn per cycle.

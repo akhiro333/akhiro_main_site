@@ -1,4 +1,8 @@
-/* One drawing for Latin and Cyrillic: grotesk, italic serif, pixel mono. */
+/* One drawing for Latin and Cyrillic. Four faces, each with one job:
+   Folio Sans — everything structural, from hairline (100) to black (900);
+   Folio Serif — the one emphasised word in a title;
+   Folio Display — numerals and accent words, a modular condensed face;
+   Folio Mono — labels, marginalia and ASCII. */
 @font-face {
   font-family: "Folio Sans";
   src: url("./inter-tight/InterTight-VF.woff2") format("woff2");
@@ -11,6 +15,13 @@
   src: url("./playfair-display/PlayfairDisplay-Italic-VF.woff2") format("woff2");
   font-weight: 400 900;
   font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Folio Display";
+  src: url("./facade/FacadeVF.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {

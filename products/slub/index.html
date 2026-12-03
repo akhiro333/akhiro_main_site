@@ -2,10 +2,10 @@
 <html lang="en" data-page="product">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fdfdfd">
-  <meta name="description" content="slub — an audio plugin by akhiro for playing with samples and loops. In development.">
-  <title>slub — akhiro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="slub — an audio plugin by akhiro. Play a note and it picks a random sample from your loops and one-shots. In development.">
+  <title>slub — an audio plugin by akhiro</title>
   <link rel="icon" href="data:,">
   <script>
     (() => {
@@ -14,38 +14,458 @@
         root.dataset.theme = localStorage.getItem('folio-theme') || 'light';
         const lang = localStorage.getItem('folio-lang');
         if (lang === 'ru' || lang === 'en') root.lang = lang;
-        root.dataset.motion = sessionStorage.getItem('folio-motion') === 'off' ||
-          matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
-      } catch { root.dataset.motion = 'on'; }
+        if (sessionStorage.getItem('folio-wipe')) root.classList.add('via-wipe');
+      } catch {}
+      root.dataset.motion = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'off' : 'on';
+      root.classList.add('js');
     })();
   </script>
-  <link rel="stylesheet" href="../../fonts/folio.css?v=30">
-  <link rel="stylesheet" href="../../site.css?v=30">
-  <script type="module" src="../../product.js?v=30"></script>
+  <script>try{var w=JSON.parse(sessionStorage.getItem('folio-wipe'));if(w){var s=document.createElement('style');s.id='wipe-hold';s.textContent='html::before{content:"";position:fixed;inset:0;z-index:90;background:'+w.colour+'}';document.head.appendChild(s)}}catch(e){}</script>
+  <link rel="preload" href="../../fonts/inter-tight/InterTight-VF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../fonts/departure-mono/DepartureMono-1.500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../fonts/folio.css?v=32">
+  <link rel="stylesheet" href="./slub.css?v=32">
+  <script type="module" src="../../product.js?v=32"></script>
+  <script type="module" src="./slub.js?v=32"></script>
 </head>
 <body>
-  <canvas class="trail" aria-hidden="true"></canvas>
-  <header class="bar product-bar">
-    <a class="bar-mark" href="../../">akhiro</a>
-    <a class="product-back mono" href="../../#b-side" data-back>← <span data-t-en>b-side</span><span data-t-ru>b-side</span></a>
+  <a class="skip" href="#how"><span data-t-en>Skip to content</span><span data-t-ru>К содержимому</span></a>
+
+  <header class="bar">
+    <div class="bar-left">
+      <a class="bar-mark" href="../../#slub-block" data-back><span class="bar-arrow" aria-hidden="true">←</span><span class="vh" data-t-en>back to the portfolio of </span><span class="vh" data-t-ru>назад в портфолио </span>akhiro</a>
+      <i class="bar-slash" aria-hidden="true">/</i>
+      <a class="bar-here" href="#top">slub</a>
+      <p class="bar-now mono"><i aria-hidden="true"></i><span data-t-en>in development</span><span data-t-ru>в разработке</span></p>
+    </div>
+    <nav class="bar-nav mono" aria-label="slub">
+      <a href="#how"><span data-t-en data-scramble>how</span><span data-t-ru data-scramble>как</span></a>
+      <a href="#pools"><span data-t-en data-scramble>pools</span><span data-t-ru data-scramble>пулы</span></a>
+      <a href="#names"><span data-t-en data-scramble>names</span><span data-t-ru data-scramble>имена</span></a>
+      <a href="#controls"><span data-t-en data-scramble>knobs</span><span data-t-ru data-scramble>ручки</span></a>
+      <a href="#window"><span data-t-en data-scramble>window</span><span data-t-ru data-scramble>окно</span></a>
+      <a href="#specs"><span data-t-en data-scramble>specs</span><span data-t-ru data-scramble>паспорт</span></a>
+    </nav>
     <div class="bar-controls mono">
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">en</button><button type="button" data-lang="ru" aria-pressed="false">ru</button>
       </div>
+      <button class="toggle theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark theme">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="theme-half" d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+      </button>
     </div>
-    <i class="bar-progress" aria-hidden="true"></i>
+    <i class="bar-progress" aria-hidden="true"><b class="mono"></b></i>
   </header>
-  <main id="main" class="product">
-    <p class="sec-side mono"><span data-t-en>products · audio plugin</span><span data-t-ru>продукты · аудиоплагин</span></p>
-    <h1 class="product-title">slub</h1>
-    <div class="product-grid">
-      <span class="loop-study product-loop" aria-hidden="true"><span></span></span>
-      <div class="product-copy">
-        <p class="product-lede" data-t-en>A plugin I’m developing for playing with samples and loops. The part I want to show is the session itself: loading a sound, trying different slices and following the results.</p>
-        <p class="product-lede" data-t-ru>Плагин для сэмплов и лупов, который я разрабатываю. Хочу показать саму сессию: загрузку звука, эксперименты со слайсами и неожиданные результаты.</p>
-        <p class="product-status mono"><span class="dot" aria-hidden="true"></span><span data-t-en>in development · session recording to come</span><span data-t-ru>в разработке · запись сессии скоро</span></p>
+
+  <main id="main" class="slub">
+
+    <!-- Hero, built like the main page's: one sentence with two small inserts, mono facts, the name at the bottom.
+         The plugin window is the main object: it takes the right side of the first screen. -->
+    <section class="hero" id="top" aria-labelledby="hero-name">
+      <div class="hero-copy">
+        <p class="hero-line" data-t-en>play a <em>note</em> <i class="pill">audio plugin</i> — slub picks the <span class="mark">sample.</span> <i class="pill">in development</i></p>
+        <p class="hero-line" data-t-ru>играешь <em>ноту</em> <i class="pill">аудиоплагин</i> — сэмпл выбирает <span class="mark">slub.</span> <i class="pill">в разработке</i></p>
+        <p class="lede" data-t-en>An instrument for experimental beats. Drop in a batch of loops and one-shots, play MIDI, and every note pulls a random sample from the pool.</p>
+        <p class="lede" data-t-ru>Инструмент для экспериментальных битов. Закидываешь пачку лупов и ваншотов, играешь MIDI — на каждую ноту плагин берёт случайный сэмпл из пула.</p>
+        <dl class="hero-facts mono">
+          <div><dt><span data-t-en>formats</span><span data-t-ru>форматы</span></dt><dd>VST3 · AU · Standalone</dd></div>
+          <div><dt><span data-t-en>systems</span><span data-t-ru>системы</span></dt><dd>macOS · Windows</dd></div>
+        </dl>
+        <div class="cta-row">
+          <a class="btn" data-cur="ink" href="https://t.me/axupa3" target="_blank" rel="noopener"><span data-t-en data-scramble>ask about slub in telegram</span><span data-t-ru data-scramble>спросить про slub в телеграме</span><i class="arr" aria-hidden="true"></i></a>
+          <a class="more mono" href="#how"><span data-t-en>how a note goes</span><span data-t-ru>путь одной ноты</span> <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
-    </div>
+
+      <figure class="win" data-demo>
+        <div class="win-frame corners">
+          <div class="win-bar mono">
+            <b>slub</b>
+            <span class="win-hint" data-hint>drop loops and one-shots · play a note</span>
+            <span class="win-tag">sketch</span>
+          </div>
+          <div class="win-ctrl mono" aria-hidden="true">
+            <span class="kn"><i class="knob" style="--a:-40deg"></i><span><b>key</b>C maj</span></span>
+            <span class="kn"><i class="knob" style="--a:0deg"></i><span><b>tuning</b>440 Hz</span></span>
+            <span class="kn"><i class="knob" style="--a:52deg"></i><span><b>volume</b>0.0 dB</span></span>
+            <span class="kn"><i class="knob" style="--a:52deg"></i><span><b>loops</b>0.0 dB</span></span>
+          </div>
+          <div class="win-pools">
+            <i class="tick t2" data-tick aria-hidden="true">2</i><i class="tick t3" data-tick aria-hidden="true">3</i>
+            <section class="pool" data-pool="shots" aria-label="one-shots">
+              <header class="mono"><b>one-shots</b><span>16 voices</span></header>
+              <ol>
+                <li class="row" data-root="F#"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="lead_F#_saw.wav"></button><span class="nm">lead_F#_saw.wav</span><span class="tg">F#</span><span class="vl">+0</span></li>
+                <li class="row" data-root="C"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="e-piano roads C3.aif"></button><span class="nm">e-piano roads C3.aif</span><span class="tg">C</span><span class="vl">+0</span></li>
+                <li class="row" data-root="A#"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="metal pluck A#.wav"></button><span class="nm">metal pluck A#.wav</span><span class="tg">A#</span><span class="vl">−12</span></li>
+                <li class="row" data-root="G"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="vocal adlib Gmin.aif"></button><span class="nm">vocal adlib Gmin.aif</span><span class="tg">G</span><span class="vl">+0</span></li>
+                <li class="row" data-root="C"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="dusty hit 04.flac"></button><span class="nm">dusty hit 04.flac</span><span class="tg">C</span><span class="vl">+7</span></li>
+              </ol>
+            </section>
+            <section class="pool" data-pool="loops" aria-label="loops">
+              <header class="mono"><b>loops</b><span>8 voices</span></header>
+              <ol>
+                <li class="row"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="bass loop_145_G#_1.wav"></button><span class="nm">bass loop_145_G#_1.wav</span><span class="tg">145</span><span class="vl">Fm</span><span class="sl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></li>
+                <li class="row"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="(loop) 181bpm Bm.mp3"></button><span class="nm">(loop) 181bpm Bm.mp3</span><span class="tg">181</span><span class="vl">Bm</span><span class="sl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></li>
+                <li class="row"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="drums 120 Emin.wav"></button><span class="nm">drums 120 Emin.wav</span><span class="tg">120</span><span class="vl">Em</span><span class="sl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></li>
+                <li class="row"><button class="sw" type="button" role="switch" aria-checked="true" aria-label="trainer loop F.wav"></button><span class="nm">trainer loop F.wav</span><span class="tg">len</span><span class="vl">Dm</span><span class="sl" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></li>
+              </ol>
+            </section>
+          </div>
+        </div>
+        <div class="pads" role="group" aria-label="MIDI" data-cur="ink">
+          <i class="tick t1" data-tick aria-hidden="true">1</i>
+          <button type="button" data-key="0">C</button><button type="button" data-key="1" class="bk">C#</button><button type="button" data-key="2">D</button><button type="button" data-key="3" class="bk">D#</button><button type="button" data-key="4">E</button><button type="button" data-key="5">F</button><button type="button" data-key="6" class="bk">F#</button><button type="button" data-key="7">G</button><button type="button" data-key="8" class="bk">G#</button><button type="button" data-key="9">A</button><button type="button" data-key="10" class="bk">A#</button><button type="button" data-key="11">B</button>
+        </div>
+        <figcaption class="mono">
+          <b>[ <span data-t-en>screenshot: main window</span><span data-t-ru>скриншот: главное окно</span> ]</b>
+          <span data-t-en>A sketch of the layout, not the final interface. Tap the keys: each note picks a sample the way the engine does. Switch a sample off and it stops coming up.</span>
+          <span data-t-ru>Эскиз раскладки, не финальный интерфейс. Жми клавиши: каждая нота выбирает сэмпл так же, как движок. Выключи сэмпл — он перестанет выпадать.</span>
+          <span class="legend"><span><i class="ring" aria-hidden="true">1</i><span data-t-en>a note arrives</span><span data-t-ru>пришла нота</span></span><span><i class="ring" aria-hidden="true">2</i><span data-t-en>a coin picks the pool</span><span data-t-ru>монетка выбирает пул</span></span><span><i class="ring" aria-hidden="true">3</i><span data-t-en>the pool picks a sample</span><span data-t-ru>пул выбирает сэмпл</span></span></span>
+        </figcaption>
+      </figure>
+      <div class="hero-foot">
+        <p class="hero-hint mono"><i class="ring" aria-hidden="true">1</i><span data-t-en>press a key: the name jumps too</span><span data-t-ru>нажми клавишу — имя тоже прыгнет</span></p>
+        <i class="barcode" aria-hidden="true"></i>
+      </div>
+      <h1 id="hero-name" class="hero-name" aria-label="slub"><span class="keys" aria-hidden="true"></span></h1>
+    </section>
+
+    <!-- how a note goes -->
+    <section class="sec" id="how">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>01</b><span data-t-en>how</span><span data-t-ru>как</span></i></p>
+        <h2 class="h" data-t-en>one note, <em>one</em> <span class="hair">source.</span></h2>
+        <h2 class="h" data-t-ru>одна нота — <em>один</em> <span class="hair">источник.</span></h2>
+        <p class="note mono"><span data-t-en>how a note goes<br>through the plugin</span><span data-t-ru>путь одной ноты<br>через плагин</span></p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="num" aria-hidden="true">1</span>
+          <svg class="dg" viewBox="0 0 120 48" aria-hidden="true"><path class="f" d="M0 12H120M0 24H120M0 36H120"/><rect class="a" x="34" y="18" width="44" height="12"/><path d="M34 3V45"/></svg>
+          <h3 data-t-en>a note arrives</h3><h3 data-t-ru>пришла нота</h3>
+          <p data-t-en>MIDI from the keyboard or from a clip. The plugin adds no latency: the note acts on the very sample it lands on.</p>
+          <p data-t-ru>MIDI с клавиатуры или из клипа. Задержки у плагина нет: нота срабатывает на том же отсчёте, где пришла.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">2</span>
+          <svg class="dg" viewBox="0 0 120 48" aria-hidden="true"><rect x=".5" y="8.5" width="59" height="31"/><rect class="a" x="60.5" y="8.5" width="59" height="31"/><path d="M60.5 2V46"/></svg>
+          <h3 data-t-en>a coin picks the pool</h3><h3 data-t-ru>монетка выбирает пул</h3>
+          <p data-t-en>Loops or one-shots, fifty-fifty. The odds are between pools, not samples: one loop against thirty one-shots still gets half the notes.</p>
+          <p data-t-ru>Лупы или ваншоты, поровну. Шансы делятся между пулами, а не между сэмплами: один луп против тридцати ваншотов всё равно играет на половине нот.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">3</span>
+          <svg class="dg" viewBox="0 0 120 48" aria-hidden="true"><path d="M0 45.5H120"/><rect x="4.5" y="27.5" width="14" height="18"/><rect x="26.5" y="15.5" width="14" height="30"/><rect class="a" x="48.5" y="5.5" width="14" height="40"/><rect x="70.5" y="27.5" width="14" height="18"/><rect x="92.5" y="35.5" width="14" height="10"/></svg>
+          <h3 data-t-en>the pool picks a sample</h3><h3 data-t-ru>пул выбирает сэмпл</h3>
+          <p data-t-en>At random, by weight. A sample you switched off never comes up; if a whole pool is empty or off, the other one takes every note.</p>
+          <p data-t-ru>Случайно, по весам. Выключенный сэмпл не выпадает; если пул пуст или выключен целиком, все ноты играет второй.</p>
+        </li>
+        <li>
+          <span class="num" aria-hidden="true">4</span>
+          <svg class="dg" viewBox="0 0 120 48" aria-hidden="true"><path d="M14 3V45"/><path class="w" d="M14 24 L20 6 L27 40 L34 11 L41 35 L48 15 L55 31 L62 18 L70 29 L78 21 L88 26 L100 23 L120 24"/></svg>
+          <h3 data-t-en>one voice starts</h3><h3 data-t-ru>стартует один голос</h3>
+          <p data-t-en>Either a loop or a one-shot, never both. A new note on the same key cuts what that key was playing.</p>
+          <p data-t-ru>Либо луп, либо ваншот, не оба. Новая нота на той же клавише гасит то, что эта клавиша играла.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- two pools -->
+    <section class="sec on-black" id="pools">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>02</b><span data-t-en>pools</span><span data-t-ru>пулы</span></i></p>
+        <h2 class="h" data-t-en>two engines, <span class="hair">two</span> <em>pools.</em></h2>
+        <h2 class="h" data-t-ru>два движка, <span class="hair">два</span> <em>пула.</em></h2>
+        <p class="note mono"><span data-t-en>they run side by side,<br>each with its own polyphony</span><span data-t-ru>работают параллельно,<br>у каждого своя полифония</span></p>
+      </div>
+      <div class="duo">
+        <article class="engine">
+          <header>
+            <h3 data-t-en>one-shots</h3><h3 data-t-ru>ваншоты</h3>
+            <p class="big" aria-hidden="true">16</p>
+            <p class="pill mono"><span data-t-en>16 voices</span><span data-t-ru>16 голосов</span></p>
+          </header>
+          <ul>
+            <li data-t-en>Follow the keyboard: each sample is transposed from its own root note.</li>
+            <li data-t-ru>Идут по клавиатуре: каждый сэмпл транспонируется от своей корневой ноты.</li>
+            <li data-t-en>The root is read from the file name. Not found — it counts as C.</li>
+            <li data-t-ru>Корневая нота берётся из имени файла. Не нашлась — считается C.</li>
+            <li data-t-en>Every sample has its own shift knob, <span class="nw">−24…+24</span> semitones.</li>
+            <li data-t-ru>У каждого сэмпла своя ручка сдвига, <span class="nw">−24…+24</span> полутона.</li>
+            <li data-t-en>Levels are evened out by peak, so a quiet file doesn’t get lost among loud ones.</li>
+            <li data-t-ru>Уровни выравниваются по пику: тихий файл не теряется среди громких.</li>
+          </ul>
+        </article>
+        <article class="engine">
+          <header>
+            <h3 data-t-en>loops</h3><h3 data-t-ru>лупы</h3>
+            <p class="big" aria-hidden="true">8</p>
+            <p class="pill mono"><span data-t-en>8 voices</span><span data-t-ru>8 голосов</span></p>
+          </header>
+          <ul>
+            <li data-t-en>Play in slices one beat long: in order, round and round, for as long as you hold the key or the pedal.</li>
+            <li data-t-ru>Играют кусками в одну долю: по порядку и по кругу, пока держишь клавишу или педаль.</li>
+            <li data-t-en>The first slice starts with the note, every next one lands on the host’s beat.</li>
+            <li data-t-ru>Первый кусок стартует вместе с нотой, каждый следующий встаёт на долю хоста.</li>
+            <li data-t-en>Rendered in the background to the project’s tempo and key — never in the audio thread.</li>
+            <li data-t-ru>Рендерятся в фоне под темп и тональность проекта — не в аудиопотоке.</li>
+            <li data-t-en>The note doesn’t transpose a loop: it stays in the key you chose.</li>
+            <li data-t-ru>Нота луп не транспонирует: он остаётся в выбранной тональности.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="aside"><span class="pill mono">CC64</span><span data-t-en>The sustain pedal holds notes in both engines: a released key keeps sounding until the pedal comes up.</span><span data-t-ru>Педаль сустейна держит ноты в обоих движках: отпущенная клавиша звучит, пока педаль не поднята.</span></p>
+    </section>
+
+    <!-- file names -->
+    <section class="sec" id="names">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>03</b><span data-t-en>names</span><span data-t-ru>имена</span></i></p>
+        <h2 class="h" data-t-en><span class="hair">it reads</span> the file <em>names.</em></h2>
+        <h2 class="h" data-t-ru><span class="hair">читает</span> имена <em>файлов.</em></h2>
+        <p class="note mono"><span data-t-en>any case; spaces,<br>underscores, brackets</span><span data-t-ru>любой регистр; пробелы,<br>подчёркивания, скобки</span></p>
+      </div>
+      <p class="lede wide" data-t-en>Root notes, keys and tempos come straight from what the files are called, so a folder of samples is ready to play the moment you drop it in.</p>
+      <p class="lede wide" data-t-ru>Корневые ноты, тональности и темпы берутся прямо из названий файлов: папка с сэмплами готова играть сразу, как только её закинули.</p>
+      <ul class="names">
+        <li>
+          <p class="fn">lead_<mark>F#</mark>_saw.wav</p>
+          <p class="rd mono"><span data-t-en>one-shot · root F#</span><span data-t-ru>ваншот · корень F#</span></p>
+        </li>
+        <li>
+          <p class="fn">e-piano roads <mark>C</mark><s>3</s>.aif</p>
+          <p class="rd mono"><span data-t-en>one-shot · root C · the octave digit is dropped</span><span data-t-ru>ваншот · корень C · цифра октавы отбрасывается</span></p>
+        </li>
+        <li>
+          <p class="fn">bass loop_<mark>145</mark>_<mark>G#</mark>_1.wav</p>
+          <p class="rd mono"><span data-t-en>loop · 145 bpm · G# major, played as F minor (same notes)</span><span data-t-ru>луп · 145 bpm · G# мажор, играет как F минор (те же ноты)</span></p>
+        </li>
+        <li>
+          <p class="fn">(loop) <mark>181</mark>bpm <mark>Bm</mark> <s>448hz</s>.mp3</p>
+          <p class="rd mono"><span data-t-en>loop · 181 bpm · B minor · 448 is outside 60–220, so it isn’t a tempo</span><span data-t-ru>луп · 181 bpm · B минор · 448 вне 60–220, значит это не темп</span></p>
+        </li>
+        <li>
+          <p class="fn">trainer loop <mark>F</mark>.wav</p>
+          <p class="rd mono"><span data-t-en>loop · no tempo in the name: worked out from the length · F major → D minor</span><span data-t-ru>луп · темпа в имени нет: считается по длине · F мажор → D минор</span></p>
+        </li>
+      </ul>
+      <p class="aside"><span class="pill mono">40–300</span><span data-t-en>Got a tempo wrong? Every loop has a knob to set it by hand. A loop with no key in its name isn’t transposed and is marked in the list.</span><span data-t-ru>Темп не угадан? У каждого лупа есть ручка, чтобы выставить его вручную. Луп без тональности в имени не транспонируется и помечается в списке.</span></p>
+    </section>
+
+    <!-- controls -->
+    <section class="sec" id="controls">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>04</b><span data-t-en>knobs</span><span data-t-ru>ручки</span></i></p>
+        <h2 class="h" data-t-en>few knobs, <em>on purpose</em> <span class="hair">— for now.</span></h2>
+        <h2 class="h" data-t-ru>ручек мало, <em>нарочно</em> <span class="hair">— пока.</span></h2>
+        <p class="note mono"><span data-t-en>four host parameters,<br>all automatable</span><span data-t-ru>четыре параметра хоста,<br>все автоматизируются</span></p>
+      </div>
+      <ul class="ctl" data-cur="ink">
+        <li>
+          <h3><span data-t-en data-scramble>volume</span><span data-t-ru data-scramble>громкость</span></h3>
+          <p class="rng">−60…+12 <small>dB</small></p>
+          <p class="ds"><span data-t-en>Everything that plays, in 0.1 dB steps.</span><span data-t-ru>Всё, что звучит, шагом 0.1 дБ.</span></p>
+          <p class="sc mono"><span data-t-en>host</span><span data-t-ru>хост</span></p>
+        </li>
+        <li>
+          <h3><span data-t-en data-scramble>loop volume</span><span data-t-ru data-scramble>громкость лупов</span></h3>
+          <p class="rng">−60…+12 <small>dB</small></p>
+          <p class="ds"><span data-t-en>Loops only. One-shots have no fader: their level is evened out by peak.</span><span data-t-ru>Только лупы. У ваншотов фейдера нет: их уровень выравнивается по пику.</span></p>
+          <p class="sc mono"><span data-t-en>host</span><span data-t-ru>хост</span></p>
+        </li>
+        <li>
+          <h3><span data-t-en data-scramble>key</span><span data-t-ru data-scramble>тональность</span></h3>
+          <p class="rng">24 <small><span data-t-en>keys</span><span data-t-ru>тональности</span></small></p>
+          <p class="ds"><span data-t-en>The key every loop is brought to; each loop moves the shortest way. C major by default.</span><span data-t-ru>К ней приводятся все лупы, каждый — кратчайшим путём. По умолчанию C мажор.</span></p>
+          <p class="sc mono"><span data-t-en>host</span><span data-t-ru>хост</span></p>
+        </li>
+        <li>
+          <h3><span data-t-en data-scramble>tuning</span><span data-t-ru data-scramble>строй</span></h3>
+          <p class="rng">430–450 <small>Hz</small></p>
+          <p class="ds"><span data-t-en>The reference A for everything that plays. 440 by default.</span><span data-t-ru>Эталонная «ля» для всего, что звучит. По умолчанию 440.</span></p>
+          <p class="sc mono"><span data-t-en>host</span><span data-t-ru>хост</span></p>
+        </li>
+        <li>
+          <h3><span data-t-en data-scramble>shift</span><span data-t-ru data-scramble>сдвиг</span></h3>
+          <p class="rng">±24 <small><span data-t-en>semitones</span><span data-t-ru>полутона</span></small></p>
+          <p class="ds"><span data-t-en>Per one-shot. Filled in from the file name, yours to change.</span><span data-t-ru>У каждого ваншота. Заполняется по имени файла, можно менять.</span></p>
+          <p class="sc mono"><span data-t-en>sample</span><span data-t-ru>сэмпл</span></p>
+        </li>
+        <li>
+          <h3><span data-t-en data-scramble>tempo</span><span data-t-ru data-scramble>темп</span></h3>
+          <p class="rng">40–300 <small>bpm</small></p>
+          <p class="ds"><span data-t-en>Per loop, for when the name and the length both got it wrong.</span><span data-t-ru>У каждого лупа — на случай, если ни имя, ни длина не угадали.</span></p>
+          <p class="sc mono"><span data-t-en>sample</span><span data-t-ru>сэмпл</span></p>
+        </li>
+        <li class="soon">
+          <h3><span data-t-en data-scramble>weight</span><span data-t-ru data-scramble>вес</span></h3>
+          <p class="rng">0.1–4</p>
+          <p class="ds"><span data-t-en>How often a sample comes up next to the others.</span><span data-t-ru>Как часто сэмпл выпадает рядом с остальными.</span></p>
+          <p class="sc mono"><span data-t-en>sample · engine ready, window next</span><span data-t-ru>сэмпл · в движке есть, окно следом</span></p>
+        </li>
+        <li class="soon">
+          <h3><span data-t-en data-scramble>on / off</span><span data-t-ru data-scramble>вкл / выкл</span></h3>
+          <p class="rng">0 / 1</p>
+          <p class="ds"><span data-t-en>Take a sample out of the draw without removing it from the list.</span><span data-t-ru>Убрать сэмпл из розыгрыша, не удаляя его из списка.</span></p>
+          <p class="sc mono"><span data-t-en>sample · engine ready, window next</span><span data-t-ru>сэмпл · в движке есть, окно следом</span></p>
+        </li>
+        <li class="soon">
+          <h3><span data-t-en data-scramble>audition</span><span data-t-ru data-scramble>прослушать</span></h3>
+          <p class="rng">click</p>
+          <p class="ds"><span data-t-en>Hear one sample on its own; click again to stop.</span><span data-t-ru>Послушать один сэмпл отдельно; второй клик — стоп.</span></p>
+          <p class="sc mono"><span data-t-en>sample · engine ready, window next</span><span data-t-ru>сэмпл · в движке есть, окно следом</span></p>
+        </li>
+      </ul>
+    </section>
+
+    <!-- the window -->
+    <section class="sec on-pink" id="window" data-cur="ink">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>05</b><span data-t-en>window</span><span data-t-ru>окно</span></i></p>
+        <h2 class="h" data-t-en>the window is <em>being</em> <span class="hair">drawn.</span></h2>
+        <h2 class="h" data-t-ru>окно ещё <em>рисуется.</em></h2>
+        <p class="note mono"><span data-t-en>these frames mark<br>where screenshots go</span><span data-t-ru>рамки показывают,<br>куда встанут скриншоты</span></p>
+      </div>
+      <p class="lede wide" data-t-en>The engine plays; the interface comes next. Today the window is plain: two drop zones, the file list, a handful of knobs.</p>
+      <p class="lede wide" data-t-ru>Движок играет; интерфейс — следующий шаг. Сейчас окно простое: две зоны для файлов, список и несколько ручек.</p>
+      <div class="shots">
+        <figure class="ph ph-a">
+          <div class="ph-box corners" aria-hidden="true">
+            <div class="mini">
+              <i class="mini-bar"></i>
+              <div class="mini-knobs"><i class="knob"></i><i class="knob" style="--a:60deg"></i><i class="knob" style="--a:-70deg"></i><i class="knob" style="--a:25deg"></i></div>
+              <div class="mini-cols">
+                <div class="drop"><span class="mono">one-shots</span><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div>
+                <div class="drop"><span class="mono">loops</span><i></i><i class="on"></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="mono"><b>[ <span data-t-en>screenshot: main window</span><span data-t-ru>скриншот: главное окно</span> ]</b><span data-t-en>two pools side by side, a hint strip on top</span><span data-t-ru>два пула рядом, сверху полоса подсказок</span></figcaption>
+        </figure>
+        <figure class="ph ph-b">
+          <div class="ph-box corners" aria-hidden="true">
+            <div class="zoom mono">
+              <span class="z z1"><i class="sw is-static"></i><b>a</b></span>
+              <span class="z z2"><span class="zn">metal pluck <mark>A#</mark>.wav</span><b>b</b></span>
+              <span class="z z3"><i class="knob" style="--a:-90deg"></i><b>c</b></span>
+              <span class="z z4"><i class="knob" style="--a:30deg"></i><b>d</b></span>
+            </div>
+            <p class="zoom-key mono"><span>a on/off</span><span>b name → audition</span><span>c shift</span><span>d weight</span></p>
+          </div>
+          <figcaption class="mono"><b>[ <span data-t-en>screenshot: a sample row</span><span data-t-ru>скриншот: строка сэмпла</span> ]</b><span data-t-en>one row up close</span><span data-t-ru>одна строка крупно</span></figcaption>
+        </figure>
+        <figure class="ph ph-c">
+          <div class="ph-box corners" aria-hidden="true">
+            <div class="keysel mono">
+              <ol><li>C</li><li>C#</li><li>D</li><li>D#</li><li class="on">E</li><li>F</li><li>F#</li><li>G</li><li>G#</li><li>A</li><li>A#</li><li>B</li></ol>
+              <p class="mm"><span>maj</span><span class="on">min</span></p>
+              <p class="tune"><i class="knob" style="--a:0deg"></i><span>440 Hz</span></p>
+            </div>
+          </div>
+          <figcaption class="mono"><b>[ <span data-t-en>screenshot: key and tuning</span><span data-t-ru>скриншот: тональность и строй</span> ]</b><span data-t-en>a list of notes with a maj/min switch</span><span data-t-ru>список нот и переключатель maj/min</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- sound -->
+    <section class="sec" id="sound">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>06</b><span data-t-en>sound</span><span data-t-ru>звук</span></i></p>
+        <h2 class="h" data-t-en>a session, <em>soon.</em></h2>
+        <h2 class="h" data-t-ru>сессия — <em>скоро.</em></h2>
+        <p class="note mono"><span data-t-en>no audio here yet</span><span data-t-ru>звука здесь пока нет</span></p>
+      </div>
+      <figure class="tape">
+        <div class="tape-box corners">
+          <span class="tape-play" aria-hidden="true"><i></i></span>
+          <span class="tape-wave" data-wave aria-hidden="true"></span>
+          <span class="tape-time mono" aria-hidden="true">00:00 / --:--</span>
+        </div>
+        <figcaption class="mono"><b>[ <span data-t-en>session recording</span><span data-t-ru>запись сессии</span> ]</b><span data-t-en>A recording of a real session goes here: loading sounds, playing, and following where the randomness leads.</span><span data-t-ru>Здесь будет запись живой сессии: загрузка звуков, игра и то, куда заводит случайность.</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- specs + questions -->
+    <section class="sec" id="specs">
+      <i class="rule" aria-hidden="true"></i>
+      <div class="sec-head">
+        <p class="sec-tag mono"><i class="pill"><b>07</b><span data-t-en>specs</span><span data-t-ru>паспорт</span></i></p>
+        <h2 class="h" data-t-en><span class="hair">what’s</span> known <em>so far.</em></h2>
+        <h2 class="h" data-t-ru><span class="hair">что</span> известно <em>сейчас.</em></h2>
+        <p class="note mono"><span data-t-en>tbd = not decided yet</span><span data-t-ru>tbd = ещё не решено</span></p>
+      </div>
+      <div class="split">
+        <dl class="spec">
+          <div><dt class="mono"><span data-t-en>status</span><span data-t-ru>статус</span></dt><dd><span data-t-en>in development</span><span data-t-ru>в разработке</span></dd></div>
+          <div><dt class="mono"><span data-t-en>formats</span><span data-t-ru>форматы</span></dt><dd>VST3 · AU · Standalone</dd></div>
+          <div><dt class="mono"><span data-t-en>systems</span><span data-t-ru>системы</span></dt><dd>macOS · Windows</dd></div>
+          <div><dt class="mono"><span data-t-en>built for</span><span data-t-ru>делается под</span></dt><dd>Ableton Live · FL Studio · Logic Pro</dd></div>
+          <div><dt class="mono"><span data-t-en>reads</span><span data-t-ru>читает</span></dt><dd>WAV · AIFF · FLAC · mp3</dd></div>
+          <div><dt class="mono"><span data-t-en>polyphony</span><span data-t-ru>полифония</span></dt><dd><span data-t-en>16 one-shot voices + <span class="nw">8 loop voices</span></span><span data-t-ru>16 голосов ваншотов + <span class="nw">8 голосов лупов</span></span></dd></div>
+          <div><dt class="mono"><span data-t-en>latency</span><span data-t-ru>задержка</span></dt><dd>0</dd></div>
+          <div><dt class="mono"><span data-t-en>output</span><span data-t-ru>выход</span></dt><dd><span data-t-en>mono or stereo</span><span data-t-ru>моно или стерео</span></dd></div>
+          <div><dt class="mono"><span data-t-en>on the bench</span><span data-t-ru>на верстаке</span></dt><dd><span data-t-en>the new window · a chop control for loops · following the key from your MIDI</span><span data-t-ru>новое окно · чоп для лупов · определение тональности по твоему MIDI</span></dd></div>
+          <div><dt class="mono"><span data-t-en>release</span><span data-t-ru>релиз</span></dt><dd><span class="tbd mono">tbd</span></dd></div>
+          <div><dt class="mono"><span data-t-en>price</span><span data-t-ru>цена</span></dt><dd><span class="tbd mono">tbd</span></dd></div>
+          <div><dt class="mono"><span data-t-en>requirements</span><span data-t-ru>требования</span></dt><dd><span class="tbd mono">tbd</span></dd></div>
+        </dl>
+        <div class="faq">
+          <details>
+            <summary><span data-t-en>Does slub stretch loops while it plays?</span><span data-t-ru>Slub растягивает лупы на лету?</span><i aria-hidden="true"></i></summary>
+            <p data-t-en>No. Each loop is rendered in the background to the project’s tempo and key, and the audio thread only plays the result. Until a render is ready the loop plays what it has; the new buffer swaps in on a beat line.</p>
+            <p data-t-ru>Нет. Каждый луп рендерится в фоне под темп и тональность проекта, а аудиопоток только играет результат. Пока рендер не готов, луп играет то, что есть; новый буфер подменяется на линии сетки.</p>
+          </details>
+          <details>
+            <summary><span data-t-en>Can loops in different keys play together?</span><span data-t-ru>Лупы в разных тональностях сойдутся?</span><i aria-hidden="true"></i></summary>
+            <p data-t-en>They’re brought to one shared set of notes. Transposing can’t turn major into minor, so a major loop goes to its relative minor, and every loop moves the shortest way — six semitones at most.</p>
+            <p data-t-ru>Они приводятся к общему набору нот. Транспонирование не меняет лад, поэтому мажорный луп идёт в параллельный минор, а каждый луп сдвигается кратчайшим путём — не больше шести полутонов.</p>
+          </details>
+          <details>
+            <summary><span data-t-en>What if a sample file has moved?</span><span data-t-ru>А если файл сэмпла переехал?</span><i aria-hidden="true"></i></summary>
+            <p data-t-en>It stays in the list, marked missing, with all its settings. Point to it by hand or let slub search a folder by name and size; once one file is found, the same path change is tried for the rest.</p>
+            <p data-t-ru>Он остаётся в списке с пометкой missing и со всеми настройками. Можно указать файл вручную или искать в папке по имени и размеру; когда один файл найден, тот же сдвиг пути пробуется для остальных.</p>
+          </details>
+          <details>
+            <summary><span data-t-en>Are the samples saved inside the project?</span><span data-t-ru>Сэмплы сохраняются внутри проекта?</span><i aria-hidden="true"></i></summary>
+            <p data-t-en>No. The project keeps the paths and the settings, and reads the files again when it opens.</p>
+            <p data-t-ru>Нет. Проект хранит пути и настройки, а файлы читает заново при открытии.</p>
+          </details>
+          <details>
+            <summary><span data-t-en>When can I try it?</span><span data-t-ru>Когда можно попробовать?</span><i aria-hidden="true"></i></summary>
+            <p data-t-en>There’s no date yet. Write to me on Telegram and I’ll tell you where it stands.</p>
+            <p data-t-ru>Даты пока нет. Напиши мне в телеграм — расскажу, на каком всё этапе.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- contact: black, like the last screen of the main page -->
+    <section class="sec end on-black" id="ask">
+      <h2 class="h end-h" data-t-en>ask me <span class="hair">about</span> <em>slub</em><span class="end-dot" aria-hidden="true">.</span></h2>
+      <h2 class="h end-h" data-t-ru>спроси меня <span class="hair">про</span> <em>slub</em><span class="end-dot" aria-hidden="true">.</span></h2>
+      <ul class="links" data-cur="ink">
+        <li><a class="link is-main" href="https://t.me/axupa3" target="_blank" rel="noopener">
+          <i class="link-num">01</i><span class="link-name" data-scramble>Telegram</span>
+          <span class="link-what"><span data-t-en>ask about slub</span><span data-t-ru>спросить про slub</span><b>@axupa3</b></span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M12 8h20v20" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></a></li>
+        <li><a class="link" href="../../#slub-block" data-back>
+          <i class="link-num">02</i><span class="link-name" data-scramble>akhiro</span>
+          <span class="link-what"><span data-t-en>back to the portfolio</span><span data-t-ru>назад в портфолио</span><b>←</b></span>
+          <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M12 8h20v20" fill="none" stroke="currentColor" stroke-width="3.4"/></svg></a></li>
+      </ul>
+      <footer class="foot mono">
+        <span><span data-t-en>slub, an audio plugin by akhiro</span><span data-t-ru>slub, аудиоплагин от akhiro</span></span>
+        <span class="foot-mid"><span data-t-en>in development, 2026</span><span data-t-ru>в разработке, 2026</span></span>
+        <a href="#top"><span data-t-en data-scramble>back to top</span><span data-t-ru data-scramble>наверх</span> ↑</a>
+      </footer>
+    </section>
   </main>
 </body>
 </html>

@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#fdfdfd">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="akhiro — music for ads and artists, motion design, titles and graphics. Moscow.">
   <title>akhiro — music & motion</title>
   <link rel="icon" href="data:,">
@@ -19,58 +19,70 @@
       root.classList.add('js');
     })();
   </script>
+  <!-- arriving back from the Slub page: the coloured panel is up before the first paint (see wipe.js) -->
+  <script>try{var w=JSON.parse(sessionStorage.getItem('folio-wipe'));if(w){var s=document.createElement('style');s.id='wipe-hold';s.textContent='html::before{content:"";position:fixed;inset:0;z-index:90;background:'+w.colour+'}';document.head.appendChild(s)}}catch(e){}</script>
   <link rel="preload" href="./fonts/inter-tight/InterTight-VF.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./fonts/departure-mono/DepartureMono-1.500.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./fonts/folio.css?v=30">
-  <link rel="stylesheet" href="./site.css?v=30">
-  <script type="module" src="./app.js?v=30"></script>
+  <link rel="preload" href="./fonts/facade/FacadeVF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./fonts/folio.css?v=32">
+  <link rel="stylesheet" href="./site.css?v=32">
+  <script type="module" src="./app.js?v=32"></script>
 </head>
 <body>
   <a class="skip" href="#work" data-i18n="skip">Skip to content</a>
-  <canvas class="trail" aria-hidden="true"></canvas>
+  <!-- the cursor trail is switched off for now (TRAIL in app.js); the round cursor took its place -->
+  <canvas class="trail" aria-hidden="true" hidden></canvas>
 
   <header class="bar">
-    <a class="bar-mark" href="#top">akhiro</a>
+    <div class="bar-left">
+      <a class="bar-mark" href="#top" aria-label="akhiro">akhiro</a>
+      <p class="bar-now mono" aria-hidden="true"><i></i><span class="bar-clock">--:--</span> <span data-i18n="bar.msk">msk</span></p>
+    </div>
     <nav class="bar-nav mono" aria-label="Main">
-      <a href="#work" data-i18n="nav.work">work</a>
-      <a href="#about" data-i18n="nav.about">about</a>
-      <a href="#b-side" data-i18n="nav.bside">b-side</a>
-      <a href="#contact" data-i18n="nav.contact">contact</a>
+      <a href="#work" data-scramble><span data-i18n="nav.work">work</span></a>
+      <a href="#about" data-scramble><span data-i18n="nav.about">about</span></a>
+      <a href="#b-side" data-scramble><span data-i18n="nav.bside">b-side</span></a>
+      <a href="#slub-block" data-scramble><span>slub</span></a>
+      <a href="#contact" data-scramble><span data-i18n="nav.contact">contact</span></a>
     </nav>
     <div class="bar-controls mono">
       <div class="lang" role="group" aria-label="Language">
         <button type="button" data-lang="en" aria-pressed="true">en</button><button type="button" data-lang="ru" aria-pressed="false">ru</button>
       </div>
-      <button class="toggle theme-toggle" type="button" aria-pressed="false" data-i18n-label="theme" aria-label="Dark theme"><i class="sun" aria-hidden="true">☼</i></button>
-      <button class="toggle sound-toggle" type="button" aria-pressed="false" data-i18n-label="sound" aria-label="Interface sound"><i class="speaker" aria-hidden="true"></i></button>
+      <button class="toggle theme-toggle" type="button" aria-pressed="false" data-i18n-label="theme" aria-label="Dark theme">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5"/><path class="theme-half" d="M10 2.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor"/></svg>
+      </button>
+      <button class="toggle sound-toggle" type="button" aria-pressed="false" data-i18n-label="sound" aria-label="Interface sound">
+        <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.75 7.75h3l4-3.5v11.5l-4-3.5h-3z" stroke-linejoin="round"/><path class="sound-wave" d="M13 7.5a3.6 3.6 0 0 1 0 5M15.4 5.2a6.9 6.9 0 0 1 0 9.6" stroke-linecap="round"/><path class="sound-off" d="M13 8l4 4m0-4l-4 4" stroke-linecap="round"/></svg>
+      </button>
     </div>
-    <i class="bar-progress" aria-hidden="true"></i>
+    <i class="bar-progress" aria-hidden="true"><b class="mono"></b></i>
   </header>
 
   <main id="main">
-    <!-- Hero: type only. One sentence at the top, the name as a keyboard along the bottom edge. -->
+    <!-- Hero: one sentence with two small inserts, the name along the bottom edge. The name climbs toward the cursor. -->
     <section id="top" class="hero" aria-labelledby="hero-name">
       <div class="hero-head">
-        <p class="hero-line"><span data-i18n="hero.line1">I write music for brands and artists</span> <span data-i18n="hero.line2">and make the picture</span> <em data-i18n="hero.move">move</em><span data-i18n="hero.line3"> to it.</span></p>
+        <p class="hero-line"><span data-i18n="hero.line1">I write music for brands and artists</span> <i class="pill" data-i18n="hero.pill1">music producer</i> <span data-i18n="hero.line2">and make the picture</span> <em class="wave" data-i18n="hero.move">move</em><span data-i18n="hero.line3"> to it.</span> <i class="pill" data-i18n="hero.pill2">motion designer</i></p>
         <dl class="hero-facts mono">
-          <div><dt data-i18n="hero.k.who">who</dt><dd data-i18n="hero.who">music producer &amp; motion designer</dd></div>
           <div><dt data-i18n="hero.k.where">where</dt><dd data-i18n="hero.where">moscow, 20 y.o.</dd></div>
           <div><dt data-i18n="hero.k.with">worked with</dt><dd class="clients"></dd></div>
         </dl>
       </div>
       <div class="hero-foot">
-        <p class="hero-hint mono" data-i18n="hero.hint">↓ the name is a keyboard. tap a letter</p>
-        <a class="hero-down mono" href="#work"><span data-i18n="hero.down">selected work</span> ↓</a>
+        <p class="hero-hint mono"><i class="ring" aria-hidden="true">1</i><span data-i18n="hero.hint">run the cursor along the name</span></p>
+        <i class="barcode" aria-hidden="true"></i>
+        <a class="hero-down mono" href="#work" data-scramble><span data-i18n="hero.down">selected work</span> ↓</a>
       </div>
-      <h1 id="hero-name" class="hero-name" aria-label="akhiro"><span class="keys" aria-hidden="true"></span></h1>
+      <h1 id="hero-name" class="hero-name" aria-label="akhiro"><span class="keys" aria-hidden="true"></span><i class="ball" aria-hidden="true"></i></h1>
     </section>
 
     <!-- Interlude: what I am doing right now, by the Moscow clock. -->
     <section class="status" aria-labelledby="status-title">
       <h2 id="status-title" class="visually-hidden" data-i18n="status.title">right now</h2>
-      <p class="status-clock" aria-hidden="true"><span class="status-h">--</span><span class="status-colon">:</span><span class="status-m">--</span></p>
+      <p class="status-clock" aria-hidden="true"><b class="status-d">-</b><b class="status-d">-</b><i class="status-colon">:</i><b class="status-d">-</b><b class="status-d">-</b></p>
       <div class="status-text">
-        <p class="status-where mono" data-i18n="status.where">in moscow. right now I am</p>
+        <p class="status-where mono"><span class="mark" data-i18n="status.where">in moscow. right now I am</span></p>
         <p class="status-task" aria-live="off"></p>
         <p class="status-bar mono" aria-hidden="true"></p>
       </div>
@@ -79,8 +91,8 @@
     <!-- A-side: commercial work. -->
     <section id="work" class="aside" aria-labelledby="work-title">
       <header class="sec-head">
-        <p class="sec-side mono"><span data-i18n="work.side">a-side</span> <b class="work-count"></b></p>
-        <h2 id="work-title" class="sec-title"><span data-i18n="work.title">selected</span> <em data-i18n="work.title2">work</em></h2>
+        <h2 id="work-title" class="sec-title"><span data-i18n="work.title">selected</span> <em data-i18n="work.title2">work</em><sup class="sec-count work-count"></sup></h2>
+        <p class="sec-tag mono"><i class="pill" data-i18n="work.side">a-side</i></p>
         <p class="sec-note" data-i18n="work.note"></p>
         <div class="filters mono" role="group" aria-label="Filter">
           <button type="button" data-filter="all" aria-pressed="true"><span data-i18n="filter.all">all</span><sup></sup></button>
@@ -90,16 +102,18 @@
         </div>
       </header>
       <ol class="index" aria-label="Selected work"></ol>
-      <img class="peek" alt="" aria-hidden="true">
     </section>
 
-    <!-- Interlude on black: the glowing ASCII butterfly (Figma refs, butterfly.py). -->
-    <section class="metamorph" aria-labelledby="meta-title">
-      <canvas class="metamorph-canvas" aria-hidden="true"></canvas>
-      <h2 id="meta-title" class="metamorph-type">
-        <span class="mt1" data-i18n="meta.1">first there was sound.</span>
-        <em class="mt2" data-i18n="meta.2">then it started to move.</em>
+    <!-- Interlude on black: ASCII grows from the edges of the block and from the end of the last word. -->
+    <section class="interlude" data-trail="white" aria-labelledby="meta-title">
+      <p class="interlude-tag mono" data-keep><i class="pill">fig. 02</i><span data-i18n="meta.tag">ascii mould, home-grown</span></p>
+      <h2 id="meta-title" class="interlude-type">
+        <span class="il il1" data-keep><span class="thin" data-i18n="meta.1">while you</span> <b data-i18n="meta.1b">scroll,</b></span>
+        <span class="il il2" data-keep><em data-i18n="meta.2">something is</em></span>
+        <span class="il il3" data-keep><span class="grow" data-i18n="meta.3">growing.</span></span>
       </h2>
+      <p class="interlude-open" data-keep><b class="interlude-clock" aria-hidden="true">00:00</b><span class="mono" data-i18n="meta.open">this page has been open for</span></p>
+      <p class="interlude-hint mono" data-keep><i class="ring" aria-hidden="true">2</i><span data-i18n="meta.hint">it is harmless. move to scatter it, click to plant more</span></p>
     </section>
 
     <!-- About: a plain note, numbers taken from the work list, services. -->
@@ -111,31 +125,69 @@
       </div>
       <ul class="facts" aria-label="Numbers"></ul>
       <div class="about-do">
-        <p class="mono about-label" data-i18n="about.do">what I do</p>
+        <p class="mono about-label"><span class="mark" data-i18n="about.do">what I do</span></p>
         <ol class="services" aria-label="Services"></ol>
       </div>
     </section>
 
-    <!-- One hand gesture crosses the fold between the two sides. -->
-    <div class="gesture" aria-hidden="true"><svg viewBox="0 0 1600 520" preserveAspectRatio="none"><path class="gesture-path"/></svg></div>
+    <!-- The record is turned over: side A is struck out, side B fills in as the page scrolls. -->
+    <div class="flip" aria-hidden="true">
+      <b class="flip-a">A</b>
+      <p class="flip-way mono"><span data-i18n="flip.turn">flip the record</span><i class="flip-track"><i class="flip-ring"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M17.6 2.8v4h-4"/></svg></i></i></p>
+      <em class="flip-b" data-b="B">B</em>
+      <p class="flip-cap flip-ca mono"><span data-i18n="flip.a">side a · for clients</span> · <span class="flip-na"></span></p>
+      <p class="flip-cap flip-cb mono"><span data-i18n="flip.b">side b · for myself</span> · <span class="flip-nb"></span></p>
+    </div>
 
-    <!-- B-side: independent work and experiments on grey paper. -->
+    <!-- B-side: independent work, laid out as a pinned collage. -->
     <section id="b-side" class="bside" aria-labelledby="bside-title">
       <header class="sec-head bside-head">
-        <p class="sec-side mono"><span data-i18n="bside.side">b-side</span> <b class="bside-count"></b></p>
-        <h2 id="bside-title" class="sec-title bside-title">b-<em>side</em></h2>
+        <h2 id="bside-title" class="sec-title bside-title">b-<em>side</em><sup class="sec-count bside-count"></sup></h2>
+        <p class="sec-tag mono"><i class="pill" data-i18n="bside.tag">not for clients</i></p>
         <p class="sec-note" data-i18n="bside.note"></p>
       </header>
       <div class="collage"></div>
-      <figure class="score-strip music-score">
-        <canvas aria-label="Graphic score" role="img"></canvas>
-        <figcaption class="mono"><b data-i18n="bside.study">study</b> <span data-i18n="bside.score">graphic score in motion</span></figcaption>
+      <!-- A study: a sixteen-step beat set in type. It runs silently until asked for sound. -->
+      <figure class="beat">
+        <figcaption class="beat-head mono"><span class="mark" data-i18n="bside.study">study</span><span data-i18n="beat.title">a beat in type. switch the cells</span></figcaption>
+        <div class="beat-body">
+          <div class="beat-grid"></div>
+          <p class="beat-read" aria-hidden="true"><b class="beat-step">01</b><span class="mono"><span data-i18n="beat.step">step</span> / 16 · 86 bpm</span></p>
+        </div>
+        <p class="beat-tools mono">
+          <button class="beat-sound" type="button" aria-pressed="false"><i aria-hidden="true"></i><span>play with sound</span></button>
+          <button class="beat-random" type="button" data-scramble><span data-i18n="beat.random">random</span></button>
+        </p>
       </figure>
     </section>
 
-    <!-- Contact: black, the ASCII flower blooming in a loop. -->
-    <section id="contact" class="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title" class="contact-type">
+    <!-- Slub: the plugin gets its own block. The sketch plays the mechanic: a key picks a random sample. -->
+    <section id="slub-block" class="slub" data-trail="black" data-cur="ink" aria-labelledby="slub-title">
+      <div class="slub-top mono" data-keep>
+        <p><span class="mark-ink" data-i18n="slub.kind">audio plugin</span> <span data-i18n="slub.state">in development</span></p>
+        <p class="slub-formats">VST3 · AU · Standalone</p>
+      </div>
+      <div class="slub-body">
+        <div class="slub-copy">
+          <h2 id="slub-title" class="slub-mark"><a class="slub-link" href="./products/slub/" aria-label="slub" data-scramble><span>slub</span></a></h2>
+          <p class="slub-text" data-i18n="slub.text"></p>
+          <a class="slub-go slub-link" href="./products/slub/"><span data-i18n="slub.go">open the plugin page</span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M12 8h20v20" fill="none" stroke="currentColor" stroke-width="3"/></svg></a>
+        </div>
+        <div class="slub-toy" aria-hidden="true" data-cur="paper">
+          <p class="slub-toy-head mono"><span data-i18n="slub.sketch">sketch, not the real window</span><span class="slub-read">—</span></p>
+          <div class="slub-pools">
+            <div class="slub-pool" data-pool="loops"><p class="mono" data-i18n="slub.loops">loops</p><ul></ul></div>
+            <div class="slub-pool" data-pool="shots"><p class="mono" data-i18n="slub.shots">one-shots</p><ul></ul></div>
+          </div>
+          <div class="slub-keys"></div>
+          <p class="slub-toy-foot mono" data-i18n="slub.try">press a key: it picks a random sample</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact: black, one screen. The ASCII flower blooms in a loop. -->
+    <section id="contact" class="contact" data-trail="white" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="contact-type" data-keep>
         <span class="contact-row c1" data-i18n="contact.title">let’s make</span>
         <span class="contact-row c2"><em data-i18n="contact.title2">cool stuff</em><span class="contact-dot" aria-hidden="true">.</span></span>
       </h2>
@@ -143,11 +195,10 @@
         <div class="contact-flower"><canvas aria-hidden="true"></canvas></div>
         <div class="contact-side">
           <p class="contact-note" data-i18n="contact.note"></p>
-          <a class="contact-main" href="https://t.me/axupa3" target="_blank" rel="noopener"><span>Telegram</span><span class="contact-arrow" aria-hidden="true">↗</span></a>
-          <p class="contact-soon mono" data-i18n="contact.soon">instagram, tiktok, boosty and email: soon</p>
+          <ul class="links"></ul>
         </div>
       </div>
-      <footer class="contact-end mono"><span>akhiro, 2026</span><span class="contact-clock" aria-hidden="true"></span><a href="#top"><span data-i18n="contact.top">back to top</span> ↑</a></footer>
+      <footer class="contact-end mono"><span>akhiro, 2026</span><span class="contact-clock" aria-hidden="true"></span><a href="#top" data-scramble><span data-i18n="contact.top">back to top</span> ↑</a></footer>
     </section>
   </main>
 
